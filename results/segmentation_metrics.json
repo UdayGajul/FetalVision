@@ -1,0 +1,33 @@
+{
+  "split": "test",
+  "sample_count": 654,
+  "scores": {
+    "Brain": {
+      "dice": 0.9631649628323756,
+      "iou": 0.9289471596788462,
+      "ground_truth_pixels": 9720003
+    },
+    "CSP": {
+      "dice": 0.7083285240819827,
+      "iou": 0.5483813316993464,
+      "ground_truth_pixels": 56459
+    },
+    "Lateral ventricles": {
+      "dice": 0.6745347096640218,
+      "iou": 0.5089040917043111,
+      "ground_truth_pixels": 58976
+    },
+    "mean_foreground": {
+      "dice": 0.7820093988594601,
+      "iou": 0.6620775276941679
+    },
+    "note": "A structure absent from both prediction and ground truth has undefined Dice/IoU (null)."
+  },
+  "annotation_context": "Masks are approximate geometric annotations; metrics measure agreement with supplied masks, not exact anatomical boundaries.",
+  "class_order": [
+    "Background",
+    "Brain",
+    "CSP",
+    "Lateral ventricles"
+  ]
+}

@@ -1,0 +1,12 @@
+data/
+backup/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+runs/
+models/*.pt
+colab_package.zip
+work/
+*.onnx
+*.mlpackage

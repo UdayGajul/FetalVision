@@ -1,0 +1,40 @@
+{
+  "description": "Fill only after reviewing data/processed/pixel_scale_inspection.json and the original CSV documentation.",
+  "csv_rules": [
+    {
+      "csv_output_path": "pixel_to_mm/Trans-cerebellum/Trans-cerebellum/Trans-cerebellum/Trans-cerebellum-Pixel-Size.csv",
+      "delimiter": ",",
+      "has_header": true,
+      "image_key_column": "Label",
+      "image_key_mode": "basename",
+      "horizontal_scale_column": "Pixel in mm",
+      "vertical_scale_column": "Pixel in mm",
+      "scale_interpretation": "mm_per_pixel"
+    },
+    {
+      "csv_output_path": "pixel_to_mm/Trans-thalamic/Trans-thalamic/Trans-thalamic/Trans-Thalamic-Pixel-Size.csv",
+      "delimiter": ",",
+      "has_header": true,
+      "image_key_column": "Label",
+      "image_key_mode": "basename",
+      "horizontal_scale_column": "Pixel  in mm",
+      "vertical_scale_column": "Pixel  in mm",
+      "scale_interpretation": "mm_per_pixel"
+    },
+    {
+      "csv_output_path": "pixel_to_mm/Trans-ventricular/Trans-ventricular/Trans-ventricular/Trans-ventricular-Pixel-Size.csv",
+      "delimiter": ",",
+      "has_header": true,
+      "image_key_column": "Label",
+      "image_key_mode": "basename",
+      "horizontal_scale_column": "Pixel in mm",
+      "vertical_scale_column": "Pixel in mm",
+      "scale_interpretation": "mm_per_pixel"
+    }
+  ],
+  "measurement_definitions": {
+    "width_height": "axis-aligned pixel bounding-box extents multiplied by verified x/y mm-per-pixel scales",
+    "area": "foreground pixel count multiplied by horizontal and vertical mm-per-pixel scales",
+    "verification_needed": "Confirm these geometric descriptors match the intended research measurements before interpreting them clinically. They are not asserted to be BPD or head circumference."
+  }
+}

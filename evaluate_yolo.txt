@@ -1,0 +1,33 @@
+Ultralytics 8.4.220 🚀 Python-3.15.2 torch-2.15.0 CPU (Apple M5)
+YOLO11n summary (fused): 101 layers, 2,597,537 parameters, 0 gradients, 6.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.1±0.1 ms, read: 1266.4±206.8 MB/s, size: 304.6 KB)
+[K[34m[1mval: [0mScanning /Users/udaygajul/This MacBook/AVV Sem - I/3. Machine Learning/FetalVision/data/processed_yolo/labels/test... 380 images, 149 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 380/380 6.5Kit/s 0.1s
+[34m[1mval: [0mNew cache created: /Users/udaygajul/This MacBook/AVV Sem - I/3. Machine Learning/FetalVision/data/processed_yolo/labels/test.cache
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 4% ──────────── 1/24 1.4s/it 0.4s<33.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 8% ━─────────── 2/24 1.3it/s 0.8s<16.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 12% ━─────────── 3/24 1.8it/s 1.1s<11.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 16% ━━────────── 4/24 2.1it/s 1.5s<9.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 20% ━━────────── 5/24 2.4it/s 1.8s<7.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 25% ━━━───────── 6/24 2.6it/s 2.1s<7.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 29% ━━━───────── 7/24 2.7it/s 2.5s<6.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 33% ━━━━──────── 8/24 2.8it/s 2.8s<5.8s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 37% ━━━━──────── 9/24 2.8it/s 3.2s<5.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 41% ━━━━━─────── 10/24 2.9it/s 3.5s<4.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 45% ━━━━━─────── 11/24 2.9it/s 3.8s<4.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 12/24 2.9it/s 4.2s<4.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 54% ━━━━━━────── 13/24 2.9it/s 4.5s<3.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 58% ━━━━━━━───── 14/24 2.9it/s 4.8s<3.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 62% ━━━━━━━───── 15/24 3.0it/s 5.2s<3.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 66% ━━━━━━━━──── 16/24 3.0it/s 5.5s<2.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 70% ━━━━━━━━──── 17/24 3.0it/s 5.8s<2.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 75% ━━━━━━━━━─── 18/24 3.0it/s 6.2s<2.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 79% ━━━━━━━━━─── 19/24 3.0it/s 6.5s<1.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 83% ━━━━━━━━━━── 20/24 3.0it/s 6.9s<1.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 87% ━━━━━━━━━━── 21/24 3.0it/s 7.2s<1.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 91% ━━━━━━━━━━━─ 22/24 3.0it/s 7.5s<0.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 95% ━━━━━━━━━━━─ 23/24 3.0it/s 7.9s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 24/24 2.9it/s 8.1s
+                   all        380        338      0.742      0.751      0.801      0.409
+                   CSP        184        184      0.842      0.839      0.892      0.482
+    Lateral ventricles        154        154      0.643      0.662       0.71      0.336
+Speed: 0.1ms preprocess, 14.8ms inference, 0.0ms loss, 0.1ms postprocess per image
+Results saved to [1m/Users/udaygajul/This MacBook/AVV Sem - I/3. Machine Learning/FetalVision/runs/detect/val[0m
+{
+  "split": "test",
+  "precision": 0.7423993574650718,
+  "recall": 0.7507934341435833,
+  "map50": 0.80114137039925,
+  "map50_95": 0.4087933933624786,
+  "per_class": {
+    "CSP": {
+      "precision": 0.8418933761863434,
+      "recall": 0.8392492059495043,
+      "map50": 0.8921676629294896,
+      "map50_95": 0.481917680436544
+    },
+    "Lateral ventricles": {
+      "precision": 0.6429053387438001,
+      "recall": 0.6623376623376623,
+      "map50": 0.7101150778690104,
+      "map50_95": 0.33566910628841307
+    }
+  },
+  "note": "Per-class entries are present for classes with ground-truth instances in the evaluated split."
+}

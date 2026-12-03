@@ -1,0 +1,14 @@
+# Training defaults for a small YOLO detector on a MacBook Air class device.
+# Dataset paths and class-ID mapping are generated from file_index.csv at runtime.
+model: yolo11n.pt
+epochs: 50
+imgsz: 640
+batch: 4
+workers: 0
+device: mps
+patience: 10
+seed: 2026
+classes:
+  - Brain
+  - CSP
+  - Lateral ventricles

@@ -1,0 +1,13 @@
+Device: mps
+
+OK   Patient00168_Plane3_1_of_3.png           true=Trans-thalamic     pred=Trans-thalamic     conf=0.609
+OK   Patient00168_Plane3_1_of_3.png           true=Trans-thalamic     pred=Trans-thalamic     conf=0.603
+OK   Patient00216_Plane3_5_of_5.png           true=Trans-thalamic     pred=Trans-thalamic     conf=0.998
+OK   Patient00707_Plane3_1_of_7.png           true=Trans-cerebellum   pred=Trans-cerebellum   conf=0.990
+OK   Patient00707_Plane3_1_of_7.png           true=Trans-cerebellum   pred=Trans-cerebellum   conf=0.990
+OK   Patient00710_Plane3_3_of_6.png           true=Trans-cerebellum   pred=Trans-cerebellum   conf=0.786
+OK   Patient00188_Plane3_2_of_3.png           true=Trans-ventricular  pred=Trans-ventricular  conf=0.545
+OK   Patient00188_Plane3_2_of_3.png           true=Trans-ventricular  pred=Trans-ventricular  conf=0.579
+MISS Patient00652_Plane3_1_of_1.png           true=Trans-ventricular  pred=Trans-thalamic     conf=0.971
+
+Correct: 8/9 (88.9%)

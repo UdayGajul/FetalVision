@@ -1,0 +1,13 @@
+# Core ML / Data Science dependencies
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+jupyter
+torch>=2.2
+torchvision>=0.17
+Pillow>=10.0
+ultralytics>=8.3
+PyYAML>=6.0
+gradio>=4.44
