@@ -1,48 +1,38 @@
-#!/usr/bin/env python3
-"""Train a small Ultralytics YOLO detector on the generated dataset."""
+"""Train the YOLO structure detector (Brain, CSP, LV) on the patient-grouped split.
+
+  python src/train_yolo.py --epochs 40
+Weights: runs/fetal_yolo/v2/weights/best.pt  (copied to models/yolo_best.pt)
+"""
+from __future__ import annotations
 
 import argparse
-from pathlib import Path
+import shutil
 
-import yaml
 from ultralytics import YOLO
 
+from common import DATA, MODELS, ROOT, device
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset-yaml", type=Path, default=root / "data" / "processed_yolo" / "dataset.yaml")
-    parser.add_argument("--config", type=Path, default=root / "configs" / "fetal_yolo.yaml")
-    parser.add_argument("--output-dir", type=Path, default=root / "runs" / "fetal_yolo")
-    parser.add_argument("--model", help="Override the configured model/checkpoint")
-    parser.add_argument("--epochs", type=int)
-    parser.add_argument("--batch", type=int)
-    parser.add_argument("--device", help="Defaults to MPS when available, otherwise CPU")
-    args = parser.parse_args()
 
-    config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    if not args.dataset_yaml.is_file():
-        raise FileNotFoundError("Dataset YAML is missing. Run src/prepare_yolo_dataset.py first.")
-    import torch
-    device = args.device or ("mps" if torch.backends.mps.is_available() else "cpu")
-    model = YOLO(args.model or config.get("model", "yolo11n.pt"))
-    model.train(
-        data=str(args.dataset_yaml.resolve()),
-        epochs=args.epochs or int(config.get("epochs", 50)),
-        imgsz=int(config.get("imgsz", 640)),
-        batch=args.batch or int(config.get("batch", 4)),
-        workers=int(config.get("workers", 0)),
-        device=device,
-        patience=int(config.get("patience", 10)),
-        seed=int(config.get("seed", 2026)),
-        project=str(args.output_dir.resolve()),
-        name="train",
-        exist_ok=True,
-        pretrained=True,
-        deterministic=True,
-        plots=True,
-    )
-    print(f"Training complete. Best weights are in {args.output_dir / 'train' / 'weights' / 'best.pt'}")
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=str(ROOT / "yolo11n.pt"))
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--batch", type=int, default=16)
+    a = ap.parse_args()
+    try:
+        model = YOLO(a.model)
+    except Exception as e:  # offline or unknown model name -> local YOLO11n weights shipped with the project
+        print(f"could not load {a.model} ({e}); falling back to yolo11n.pt")
+        model = YOLO(str(ROOT / "yolo11n.pt"))
+    dev = "mps" if device().type == "mps" else ("0" if device().type == "cuda" else "cpu")
+    model.train(data=str(DATA / "yolo" / "dataset.yaml"), epochs=a.epochs, imgsz=a.imgsz, batch=a.batch, workers=2,
+                device=dev, project=str(ROOT / "runs" / "fetal_yolo"), name="v2", exist_ok=True, seed=2026,
+                patience=15, fliplr=0.5, degrees=10, mosaic=0.5, close_mosaic=5, plots=True, verbose=False)
+    best = ROOT / "runs" / "fetal_yolo" / "v2" / "weights" / "best.pt"
+    MODELS.mkdir(exist_ok=True)
+    shutil.copy(best, MODELS / "yolo_best.pt")
+    print("best weights ->", MODELS / "yolo_best.pt")
 
 
 if __name__ == "__main__":

@@ -1,13 +1,38 @@
-# Core ML / Data Science dependencies
-numpy
-pandas
-scikit-learn
-matplotlib
-seaborn
-jupyter
-torch>=2.2
-torchvision>=0.17
+# FetalVision - local environment for macOS on Apple silicon (MPS). Tested with Python 3.15.
+# The Colab VLM notebook installs its own CUDA-side packages (see notebooks/colab_vlm_finetune.ipynb).
+# Versions below are the ones this project was run with; ">=" lower bounds are the minimum known to work.
+
+# core
+numpy>=2.0            # tested 2.5.5
+pandas>=2.2           # tested 3.1.1
+scipy>=1.13           # tested 1.18.1
+scikit-learn>=1.5     # tested 1.9.1
+matplotlib>=3.9       # tested 3.11.2
+seaborn>=0.13
+opencv-python>=4.10   # tested 5.1.0.95
 Pillow>=10.0
-ultralytics>=8.3
 PyYAML>=6.0
-gradio>=4.44
+pypdf>=5.0            # reading the dataset paper
+
+# deep learning (macOS arm64 wheels include MPS support)
+torch>=2.5            # tested 2.15.0
+torchvision>=0.20     # tested 0.29.2
+timm>=1.0             # tested 1.0.31 (ResNet-18 encoder, ImageNet weights)
+ultralytics>=8.3      # tested 8.4.220 (YOLO11n detector)
+
+# demo + reports
+gradio>=5.0           # tested 6.33.0
+fpdf2>=2.8            # tested 2.9.0 (PDF reports)
+
+# optional: local VLM (fine-tuned adapter from Colab) + text metrics
+transformers>=5.0     # tested 5.25.1 (Qwen3-VL needs >=4.57)
+peft>=0.17            # tested 0.22.0
+accelerate>=1.0
+huggingface_hub>=0.30
+sacrebleu>=2.4        # tested 2.6.0
+rouge-score>=0.1.2
+
+# optional: model export
+onnx>=1.17            # tested 1.23.2 (onnxruntime has no Python 3.15 wheel yet; ONNX files are checker-validated)
+onnxscript>=0.2
+coremltools>=8.0      # tested 9.0

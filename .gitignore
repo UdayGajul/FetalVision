@@ -10,3 +10,6 @@ colab_package.zip
 work/
 *.onnx
 *.mlpackage
+logs/
+exports/
+models/old/

@@ -1,206 +1,139 @@
 # FetalVision
 
-FetalVision contains separate pipelines for three-plane classification, YOLO
-structure detection, four-class segmentation, pixel-scale inspection, and a
-local Gradio demo. The scripts do not infer undocumented annotation or scale
-semantics. Review the reports and complete the mapping files from the actual
-dataset before preparing YOLO, segmentation, or millimeter measurements.
+Fetal head ultrasound analysis on the *Large-Scale Annotation Dataset for Fetal Head Biometry*
+(Alzubaidi et al., Data in Brief 51, 2023; [Zenodo 8265464](https://zenodo.org/records/8265464)).
 
-## Dataset as supplied
+From one ultrasound image, FetalVision produces:
 
-Place the downloaded ZIP files and dataset Readme in `data/raw/`. The supplied
-Readme describes archives for Trans-thalamic, Trans-ventricular,
-Trans-cerebellum, and diverse fetal head images. It lists original images, CSV
-files with pixel sizes in millimeters, and nested exports including YOLO and
-segmentation masks. It does not specify CSV column meanings or all annotation
-schemas. The local dataset Readme and inspected files are the source of truth.
-No predefined train/validation/test split is supplied.
+| Output | How |
+|---|---|
+| Standard plane (trans-thalamic / trans-cerebellar / trans-ventricular) | ResNet-18 classifier (ImageNet init), temperature-scaled |
+| Confidence + "needs expert review" flag | MC-dropout (30 samples); threshold chosen on validation for ≥95 % accepted accuracy |
+| Grad-CAM heatmap | last ResNet stage |
+| Structure boxes (Brain, CSP, LV) | YOLO11n |
+| Segmentation (Background / Brain / CSP / LV) | U-Net with ResNet-18 encoder |
+| Head-ellipse biometry in mm (HC-equivalent, long/short axis), CSP/LV size | ellipse fitted to the predicted head mask × CSV pixel spacing |
+| Anatomical consistency check | predicted plane vs structures found (training-label priors) and YOLO vs U-Net agreement |
+| Plane-quality score 0–100 | certainty, consistency, ellipse fit, head in frame, sharpness |
+| Text report + PDF | template, or a QLoRA-fine-tuned Qwen3-VL-2B if its adapter is present |
 
-## Environment
+Also in the project:
 
-Use a Python environment compatible with the versions in `requirements.txt`.
-For PyTorch on Apple silicon, install the appropriate PyTorch build for the
-local macOS/Python combination before installing the remaining requirements.
-The default training settings use modest batches and zero data-loader workers;
-you can lower batch sizes or image dimensions for memory-constrained runs.
+- a **multi-task model** (one shared encoder: plane, segmentation, structure presence) compared with the single-task models,
+- **self-supervised SimCLR pretraining** on unlabelled ultrasound and a label-efficiency study (10/25/50/100 % labels),
+- **calibration** (ECE, reliability diagram), **robustness curves** (speckle, blur, brightness, contrast, gamma, JPEG),
+- **ONNX / Core ML export** with latency measurements.
 
-```sh
-python -m pip install -r requirements.txt
-```
+All numbers are in **[RESULTS.md](RESULTS.md)**, and the talk outline is in **[PRESENTATION.md](PRESENTATION.md)**.
+The Colab steps for the VLM are in **[COLAB_GUIDE.md](COLAB_GUIDE.md)**.
 
-## Prepare the shared index
+> Research/education prototype. It describes annotated anatomy only and makes no clinical interpretation.
 
-Inspect ZIP member names without extracting anything:
+---
 
-```sh
-python src/inspect_dataset.py
-```
-
-Prepare files under `data/processed/`; this reads archives, extracts into the
-processed directory, and writes `file_index.csv` and `summary.json`. It leaves
-the original ZIP files in `data/raw/` unchanged. The command refuses to
-replace a nonempty output unless `--overwrite` is passed.
+## 1. Setup (macOS, Apple silicon)
 
 ```sh
-python src/prepare_dataset.py
+cd FetalVision
+python3 -m pip install -r requirements.txt
 ```
 
-The index records each file's category, output path, source archive, and
-member path. Nested archives are represented in `source_archive` using `!`.
-These provenance fields are used by downstream code to associate images,
-annotations, and CSV rows.
+The data goes in `data/raw/`: the 8 Zenodo ZIPs + `Readme.txt`. These files are only read, never modified.
 
-## Plane classification
+## 2. Run everything from a clean start
 
-The three-class task includes outer-archive images whose archive names map to
-Trans-thalamic, Trans-cerebellum, or Trans-ventricular. Diverse fetal head
-images and nested annotation/export images are excluded from this task. Split
-generation groups byte-identical images and likely resized/re-encoded pairs
-between regular and original-size archives before assigning train, validation,
-and test sets. Perceptual matching is heuristic, so review `splits.json` and
-its limitation note.
+Approximate times are for an Apple M5 MacBook Air (MPS).
 
 ```sh
-python src/make_splits.py
-python src/train_plane_classifier.py
-python src/evaluate_plane_classifier.py
-python src/predict_plane.py path/to/image.png
+# data: patient-grouped split, masks rendered from the CVAT shapes, YOLO labels, caches   (~2 min)
+python3 src/prepare_data.py
+
+# Part 1 + 2: single-task models and the multi-task model                                 (~2.5 h)
+python3 src/train.py --tasks cls          --name plane_cls  --epochs 30
+python3 src/train.py --tasks seg          --name seg_unet   --epochs 30
+python3 src/train.py --tasks cls,seg,pres --name multitask  --epochs 30
+python3 src/train_yolo.py --epochs 40                                                     # (~1.3 h)
+python3 src/evaluate_yolo.py
+
+# Part 4: self-supervised pretraining + label-efficiency study                             (~3 h)
+python3 src/ssl_pretrain.py --epochs 60 --name ssl_simclr
+python3 src/ssl_pretrain.py --epochs 30 --init imagenet --lr 3e-4 --name ssl_simclr_in
+#   for INIT in scratch imagenet models/ssl_simclr.pt models/ssl_simclr_in.pt, FRAC/EPOCHS in 0.1/45 0.25/30 0.5/20 1.0/15:
+python3 src/train.py --tasks cls --name le/le_<init>_<frac> --init <INIT> --frac <FRAC> --epochs <EPOCHS> --quiet
+python3 src/label_efficiency.py
+
+# Part 5: evaluation, calibration, biometry, consistency, quality, robustness, efficiency  (~15 min)
+python3 src/evaluate_all.py
+python3 src/robustness.py
+python3 src/export_models.py
+
+# Part 3: VLM dataset + Colab package (GPU part runs on Colab, see COLAB_GUIDE.md)
+python3 src/make_text_dataset.py
+python3 src/make_colab_package.py          # -> colab_package.zip
+python3 src/vlm/build_notebook.py          # -> notebooks/colab_vlm_finetune.ipynb
+python3 src/vlm/eval_pipeline_qa.py        # CV-pipeline baseline on the same VQA test set
+python3 src/vlm/import_colab_results.py    # after Colab: metrics -> results/vlm_metrics.json
+
+# demo
+python3 src/make_examples.py
+python3 app/demo.py                        # http://127.0.0.1:7860
 ```
 
-Training creates `models/plane_resnet18_best.pt`; evaluation reports accuracy,
-macro precision, recall, F1, and a confusion matrix. The classifier uses
-randomly initialized ResNet18 weights and does not download pretrained weights.
+`work/queue.txt` + `work/runner.sh` contain the exact job queue used for this run.
 
-## YOLO detection
-
-Build the YOLO dataset from indexed annotation files and the class names in
-the actual YOLO export metadata:
+## 3. Live demo
 
 ```sh
-python src/prepare_yolo_dataset.py
+python3 app/demo.py
 ```
 
-Review `data/processed_yolo/annotation_report.json` and
-`data/processed_yolo/dataset.yaml`. Only matched, validated YOLO detection
-rows are included; an existing empty annotation file denotes a negative
-image, while images without a matched annotation are excluded. Exact duplicate
-images and likely original-size/regular variants are grouped for splitting.
-The latter uses a perceptual hash and is heuristic. Training uses the small
-model and settings in `configs/fetal_yolo.yaml` (MPS when available, otherwise
-CPU, batch 4 by default):
+Open <http://127.0.0.1:7860> and click one of the seven test-set examples, or upload an image. The page shows:
 
-```sh
-python src/train_yolo.py
-python src/evaluate_yolo.py
-python src/predict_yolo.py path/to/image.png
-```
+- plane, calibrated confidence and the uncertainty flag,
+- the Grad-CAM, YOLO and segmentation images,
+- measurements in mm (pixel spacing comes from the dataset CSV for dataset images; you can also type it in),
+- the consistency check and the quality score,
+- the text report and a **PDF report download**.
 
-Training saves best weights at
-`runs/fetal_yolo/train/weights/best.pt`. Evaluation writes precision, recall,
-mAP@0.5, and mAP@0.5:0.95 to `results/yolo_metrics.json` by default.
+A checkbox switches the demo to the multi-task model. If `models/vlm_adapter/` contains the LoRA adapter
+from Colab, the text report comes from the fine-tuned VLM; if not, the demo falls back to the template report.
 
-## Segmentation
+## 4. Key design decisions
 
-First inspect candidate masks and proposed image correspondences:
+- **No leakage:** the split is grouped by patient (`PatientXXXXX` for the three planes, HC18 subject number for
+  the diverse images). Every image of a patient lands in the same split: all of their planes, plus the resized and
+  original-size copies. Perceptual-hash near-duplicates across patients are merged into one group before splitting.
+  `data/fv/split_report.json` shows 0 patients in more than one split and 0 near-duplicate pairs crossing splits.
+  The split is 70/15/15, stratified by plane (StratifiedGroupKFold).
+- **Labels from the source of truth:** the CVAT XML stores the exact brain ellipse (cx, cy, rx, ry, rotation) and the
+  rotated CSP/LV rectangles. Masks are rendered from these shapes. Checked against the dataset's own mask export,
+  the median IoU is Brain 0.996, CSP 0.955, LV 0.961 (`data/fv/mask_validation.json`). YOLO boxes are the
+  axis-aligned bounds of the same shapes, which adds the **Brain** class that the earlier version lacked.
+- **Pixel spacing:** the CSV value ("Pixel in mm") applies to the 959×661 images. Applied to the annotated
+  ellipses it gives head circumferences of 186–309 mm (median by group), which fits 18–40 weeks of gestation.
+  The 999 "Diverse" (HC18) images have no CSV, so mm values are only available for the three plane groups.
+- **Measurement names:** the paper says the brain ellipse "includes the fetal skull", so its circumference is
+  reported as *HC-equivalent*. The short axis is *BPD-like (outer-outer)*, not a caliper BPD.
 
-```sh
-python src/make_splits.py
-python src/inspect_segmentation_masks.py
-```
-
-Review `data/processed/segmentation_inspection.json`. Then edit
-`configs/segmentation_mask_mapping.json`: select the actual masks, map every
-observed pixel value explicitly to Background, Brain, CSP, or Lateral
-ventricles, and add pair overrides when a proposed image match is wrong or
-ambiguous. The preparation step rejects unmapped pixel values and conflicting
-overlapping structures.
-
-Create the staged dataset and train/evaluate/predict:
-
-```sh
-python src/prepare_segmentation_dataset.py
-python src/train_segmentation.py
-python src/evaluate_segmentation.py
-python src/predict_segmentation.py path/to/image.png
-```
-
-Segmentation reuses `data/processed/splits.csv` when image paths, hashes, or
-perceptual matches identify a shared image; unmatched exact duplicates and
-likely original-size/regular variants are grouped before deterministic fallback
-splitting. Perceptual matching is heuristic. Check
-`data/processed_segmentation/dataset_report.json`
-and `pairs.csv` for the resulting pairs and split counts. The U-Net expects
-indexed four-class masks and saves its best checkpoint as
-`models/unet_segmentation_best.pt`. Evaluation reports Dice and IoU separately
-for Brain, CSP, and Lateral ventricles. The supplied masks are geometric
-approximations; the metrics indicate agreement with those annotations, not
-exact anatomical boundaries.
-
-## Pixel scales and measurements
-
-Inspect the actual scale CSVs and candidate image-row matches:
-
-```sh
-python src/inspect_pixel_scales.py
-```
-
-Review `data/processed/pixel_scale_inspection.json` and the original CSV
-documentation, then complete `configs/pixel_scale_mapping.json`. Verify each
-CSV path, delimiter, header setting, image-key column and matching mode,
-horizontal/vertical scale columns, and whether values mean mm/pixel or
-pixels/mm. Unknown or ambiguous rows are rejected. Produce predicted masks and
-measurement/error reports with:
-
-```sh
-python src/predict_segmentation.py path/to/image.png
-python src/measure_structures.py --predictions results/segmentation_predictions/predictions.json
-```
-
-Measurements are generic axis-aligned width/height and pixel-area descriptors
-converted with verified horizontal and vertical scales. MAE compares those
-descriptors with the staged geometric masks; no output is claimed to be BPD or
-head circumference. Missing structures, scales, or image identities are
-reported or skipped rather than guessed.
-
-## Local Gradio demo
-
-After preparing data, completing any desired scale mapping, and training the
-models, launch from the project root:
-
-```sh
-python app/demo.py
-```
-
-The app binds to `127.0.0.1` without a public share link. By default it loads:
-
-- Plane classifier: `models/plane_resnet18_best.pt`
-- YOLO detector: `runs/fetal_yolo/train/weights/best.pt`
-- U-Net segmentation: `models/unet_segmentation_best.pt`
-
-Set `FETALVISION_PLANE_WEIGHTS`, `FETALVISION_YOLO_WEIGHTS`, or
-`FETALVISION_SEGMENTATION_WEIGHTS` to use alternate checkpoints. Missing or
-invalid checkpoints are shown as unavailable while other models continue to
-work. Millimeter estimates additionally require `data/processed/file_index.csv`,
-a verified `configs/pixel_scale_mapping.json`, and an uploaded image that
-exactly matches an indexed image file. Otherwise the app reports that
-measurement is unavailable.
-
-The demo shows checkpoint readiness at startup. YOLO detection confidence can
-be adjusted in the interface; a zero-detection result means no boxes exceeded
-the selected threshold. The segmentation overlay includes a color key and
-per-class pixel counts, so a structure predicted as zero pixels is clearly
-identified. Scale matching requires an exact image-file match and one unique
-CSV row; arbitrary images and ambiguous CSV matches remain unavailable.
-
-## Main project paths
+## 5. Project layout
 
 ```text
-data/raw/                    Original ZIPs and dataset Readme
-data/processed/              Shared extracted files, file index, and plane splits
-data/processed_yolo/          Generated YOLO images, labels, and dataset YAML
-data/processed_segmentation/ Generated paired images, masks, and pair manifest
-configs/                     YOLO and explicit annotation/scale mapping settings
-models/                      Saved plane and segmentation checkpoints
-runs/fetal_yolo/             YOLO training weights
-results/                     Evaluation and prediction reports
+src/common.py              paths, constants, geometry (ellipse perimeter, mask rendering, GT biometry)
+src/prepare_data.py        ZIPs -> data/fv/ (images, masks, annotations.json, split, YOLO set, caches)
+src/models.py              FetalNet: ResNet encoder + plane head / U-Net decoder / presence head
+src/train_lib.py           in-memory data, GPU augmentation, losses, Dice/IoU
+src/train.py               trainer for single- and multi-task models (also label-efficiency runs)
+src/ssl_pretrain.py        SimCLR on unlabelled ultrasound (+ kNN probe)
+src/train_yolo.py, evaluate_yolo.py
+src/pipeline.py            inference: MC-dropout, Grad-CAM, segmentation post-processing, biometry, consistency, quality
+src/evaluate_all.py        test-set metrics + figures; writes results/pipeline_config.json for the demo
+src/robustness.py, label_efficiency.py, export_models.py, report_pdf.py, make_examples.py
+src/make_text_dataset.py   label-derived reports + QA (no diagnostic vocabulary, enforced by regex)
+src/make_colab_package.py  -> colab_package.zip
+src/vlm/                   vlm_utils (collator/generation/metrics), notebook builder, local tests, baseline
+app/demo.py, app/vlm_local.py, app/examples/
+notebooks/colab_vlm_finetune.ipynb
+models/                    checkpoints (+ models/vlm_adapter/ after Colab)
+results/                   metrics JSON + results/figures/*.png
+backup/pre_rewrite_2026-12-04/   the previous version of the project (code, logs, checkpoints)
 ```

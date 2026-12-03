@@ -1,53 +1,41 @@
-#!/usr/bin/env python3
-"""Evaluate YOLO precision, recall, and mAP on the held-out test split."""
+"""Evaluate the YOLO detector on the held-out test split: precision, recall, mAP@0.5, mAP@0.5:0.95 (overall + per class)."""
+from __future__ import annotations
 
-import argparse
-import json
-from pathlib import Path
+import shutil
 
 from ultralytics import YOLO
 
+from common import DATA, FIG, MODELS, RESULTS, ROOT, device, save_json
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--weights", type=Path, default=root / "runs" / "fetal_yolo" / "train" / "weights" / "best.pt")
-    parser.add_argument("--dataset-yaml", type=Path, default=root / "data" / "processed_yolo" / "dataset.yaml")
-    parser.add_argument("--split", choices=("test", "val"), default="test")
-    parser.add_argument("--device", default=None)
-    parser.add_argument("--output", type=Path, default=root / "results" / "yolo_metrics.json")
-    args = parser.parse_args()
-    model = YOLO(str(args.weights))
-    result = model.val(data=str(args.dataset_yaml), split=args.split,
-                       device=args.device, plots=True)
-    box = result.box
-    class_ids = [int(value) for value in getattr(box, "ap_class_index", [])]
-    class_metrics = {}
-    precision = getattr(box, "p", [])
-    recall = getattr(box, "r", [])
-    map50 = getattr(box, "ap50", [])
-    map5095 = getattr(box, "maps", [])
-    names = result.names
-    for position, class_id in enumerate(class_ids):
-        name = names[class_id] if isinstance(names, (list, tuple)) else names.get(class_id, str(class_id))
-        class_metrics[str(name)] = {
-            "precision": float(precision[position]),
-            "recall": float(recall[position]),
-            "map50": float(map50[position]),
-            "map50_95": float(map5095[class_id]) if class_id < len(map5095) else None,
-        }
-    report = {
-        "split": args.split,
-        "precision": float(box.mp),
-        "recall": float(box.mr),
-        "map50": float(box.map50),
-        "map50_95": float(box.map),
-        "per_class": class_metrics,
-        "note": "Per-class entries are present for classes with ground-truth instances in the evaluated split.",
-    }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2))
+
+def main():
+    model = YOLO(str(MODELS / "yolo_best.pt"))
+    dev = "mps" if device().type == "mps" else "cpu"
+    out = {}
+    for split in ("val", "test"):
+        m = model.val(data=str(DATA / "yolo" / "dataset.yaml"), split=split, imgsz=640, batch=16, device=dev,
+                      project=str(ROOT / "runs" / "fetal_yolo"), name=f"eval_{split}", exist_ok=True, plots=True,
+                      verbose=False)
+        b = m.box
+        per = {}
+        for i, c in enumerate(m.ap_class_index):
+            name = model.names[int(c)]
+            p, r, ap50, ap = b.class_result(i)
+            per[name] = {"precision": float(p), "recall": float(r), "map50": float(ap50), "map50_95": float(ap)}
+        out[split] = {"precision": float(b.mp), "recall": float(b.mr), "map50": float(b.map50), "map50_95": float(b.map),
+                      "per_class": per, "speed_ms": m.speed}
+        print(split, {k: v for k, v in out[split].items() if k != "per_class"})
+    out["note"] = ("Boxes are the axis-aligned bounds of the annotated ellipse (Brain) and rotated rectangles (CSP, LV). "
+                   "Split is patient-grouped; test images never seen in training.")
+    save_json(out, RESULTS / "yolo_metrics.json")
+    FIG.mkdir(parents=True, exist_ok=True)
+    d = ROOT / "runs" / "fetal_yolo"
+    for src, dst in [(d / "eval_test" / "confusion_matrix_normalized.png", "yolo_confusion_matrix_test.png"),
+                     (d / "eval_test" / "BoxPR_curve.png", "yolo_pr_curve_test.png"),
+                     (d / "v2" / "results.png", "yolo_training_curves.png"),
+                     (d / "eval_test" / "val_batch0_pred.jpg", "yolo_test_predictions.jpg")]:
+        if src.exists():
+            shutil.copy(src, FIG / dst)
 
 
 if __name__ == "__main__":
