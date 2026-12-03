@@ -35,6 +35,7 @@ from plot_style import SERIES, TEXT2
 from train_lib import Data, seg_scores
 
 dev = device()
+REVIEW_BUDGET = 0.25
 
 
 def ece_score(probs, y, n_bins=15):
@@ -173,16 +174,14 @@ def main():
         e_raw, rows_raw = ece_score(p_raw, y_te)
         e_ts, rows_ts = ece_score(p_ts, y_te)
         e_mc, rows_mc = ece_score(p_mc, y_te)
-        # uncertainty threshold chosen on VALIDATION: smallest confidence threshold giving >=95% accuracy on accepted
+        # uncertainty threshold chosen on VALIDATION with a 25 % expert-review budget:
+        # flag the images whose MC-dropout confidence is below the 25th percentile of validation confidences
         rvm = run_model(m, data, va_l, mc=30)
         pv = sm(rvm["mc_logits"], T).mean(0)
         cv, okv = pv.max(1), pv.argmax(1) == y_va
-        thr = 0.5
-        for t in np.linspace(0.34, 0.99, 66):
-            acc = okv[cv >= t].mean() if (cv >= t).any() else 1
-            if acc >= 0.95:
-                thr = float(t)
-                break
+        thr = float(np.quantile(cv, REVIEW_BUDGET))
+        val_sel = {"val_flagged_fraction": float((cv < thr).mean()), "val_accuracy_accepted": float(okv[cv >= thr].mean()),
+                   "val_accuracy_flagged": float(okv[cv < thr].mean())}
         conf = p_mc.max(1)
         ok = p_mc.argmax(1) == y_te
         ent = -(p_mc * np.log(p_mc + 1e-12)).sum(1)
@@ -193,7 +192,8 @@ def main():
             "nll_raw": float(-np.log(p_raw[np.arange(len(y_te)), y_te] + 1e-12).mean()),
             "nll_ts": float(-np.log(p_ts[np.arange(len(y_te)), y_te] + 1e-12).mean()),
             "accuracy_mc_dropout": float(ok.mean()),
-            "review_threshold_conf(val, >=95% acc accepted)": thr,
+            "review_budget": REVIEW_BUDGET, "review_threshold_conf(25th pct of val confidence)": thr, **val_sel,
+            "test_errors_caught_fraction": float(flagged[~ok].mean()) if (~ok).any() else None,
             "test_flagged_fraction": float(flagged.mean()),
             "test_accuracy_accepted": float(ok[~flagged].mean()) if (~flagged).any() else None,
             "test_accuracy_flagged": float(ok[flagged].mean()) if flagged.any() else None,
@@ -435,7 +435,7 @@ def main():
                           "ece_ts_mc": calib["plane_cls" if "plane_cls" in ms else "multitask"]["ece_mc_dropout_ts"]}
         save_json(comp, RESULTS / "multitask_comparison.json")
         print(json.dumps(comp, indent=1))
-        keys_ = [("accuracy", "Plane accuracy"), ("f1_macro", "Plane macro-F1"), ("dice_brain", "Dice Brain"),
+        keys_ = [("accuracy", "Plane\naccuracy"), ("f1_macro", "Plane\nmacro-F1"), ("dice_brain", "Dice Brain"),
                  ("dice_csp", "Dice CSP"), ("dice_lv", "Dice LV"), ("mean_iou", "Mean IoU")]
         fig, axs = plt.subplots(1, 3, figsize=(12, 3.8), gridspec_kw={"width_ratios": [3, 1, 1]})
         names = list(comp)

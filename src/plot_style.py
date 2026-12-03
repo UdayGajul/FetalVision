@@ -16,7 +16,7 @@ def setup():
         "axes.titlecolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.grid": True,
         "grid.color": GRID, "grid.linewidth": 0.8, "axes.spines.top": False, "axes.spines.right": False,
         "axes.prop_cycle": matplotlib.cycler(color=SERIES), "lines.linewidth": 2, "lines.markersize": 6,
-        "legend.frameon": False,
+        "legend.frameon": False, "axes.axisbelow": True,
     })
 
 

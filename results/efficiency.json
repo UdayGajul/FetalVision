@@ -1,0 +1,71 @@
+{
+  "plane_cls": {
+    "params_M": 11.178051,
+    "checkpoint_MB": 44.792971,
+    "latency_ms_cpu_fp32_bs1": 11.984586715698242,
+    "latency_ms_mps_fp32_bs1": 28.678027788798016,
+    "latency_ms_mps_fp16_bs1": 41.32636388142904,
+    "throughput_img_s_mps_fp32_bs32": 251.98430769415626,
+    "onnx": {
+      "path": "exports/plane_cls.onnx",
+      "MB": 44.705264,
+      "checker": "passed"
+    },
+    "coreml": {
+      "path": "exports/plane_cls.mlmodel",
+      "MB": 44.696571,
+      "backend": "neuralnetwork",
+      "latency_ms_coreml_all_bs1": 0.725,
+      "max_abs_diff_vs_torch": 0.021073222160339355,
+      "argmax_agreement_vs_torch": 1.0,
+      "latency_ms_coreml_gpu_bs1": 5.838,
+      "latency_ms_coreml_cpu_bs1": 8.937
+    }
+  },
+  "seg_unet": {
+    "params_M": 14.328132,
+    "checkpoint_MB": 57.420815,
+    "latency_ms_cpu_fp32_bs1": 45.17948627471924,
+    "latency_ms_mps_fp32_bs1": 39.98183409372966,
+    "latency_ms_mps_fp16_bs1": 58.517328898111984,
+    "throughput_img_s_mps_fp32_bs32": 80.31939678645163,
+    "onnx": {
+      "path": "exports/seg_unet.onnx",
+      "MB": 57.308534,
+      "checker": "passed"
+    },
+    "coreml": {
+      "path": "exports/seg_unet.mlmodel",
+      "MB": 57.294657,
+      "backend": "neuralnetwork",
+      "latency_ms_coreml_all_bs1": 1.281,
+      "max_abs_diff_vs_torch": 0.04790312051773071,
+      "argmax_agreement_vs_torch": 0.9999407087053571,
+      "latency_ms_coreml_gpu_bs1": 21.652,
+      "latency_ms_coreml_cpu_bs1": 22.708
+    }
+  },
+  "multitask": {
+    "params_M": 14.33121,
+    "checkpoint_MB": 57.434635,
+    "latency_ms_cpu_fp32_bs1": 48.52275848388672,
+    "latency_ms_mps_fp32_bs1": 37.312396367390946,
+    "latency_ms_mps_fp16_bs1": 57.4976921081543,
+    "throughput_img_s_mps_fp32_bs32": 57.7524974010506,
+    "onnx": {
+      "path": "exports/multitask.onnx",
+      "MB": 57.32151,
+      "checker": "passed"
+    },
+    "coreml": {
+      "path": "exports/multitask.mlmodel",
+      "MB": 57.307161,
+      "backend": "neuralnetwork",
+      "latency_ms_coreml_all_bs1": 1.545,
+      "max_abs_diff_vs_torch": 0.09038591384887695,
+      "argmax_agreement_vs_torch": 0.9999610537574405,
+      "latency_ms_coreml_gpu_bs1": 50.597,
+      "latency_ms_coreml_cpu_bs1": 23.515
+    }
+  }
+}

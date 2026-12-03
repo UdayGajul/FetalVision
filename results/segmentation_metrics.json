@@ -1,33 +1,71 @@
 {
-  "split": "test",
-  "sample_count": 654,
-  "scores": {
+  "seg_unet": {
     "Brain": {
-      "dice": 0.9631649628323756,
-      "iou": 0.9289471596788462,
-      "ground_truth_pixels": 9720003
+      "dice": 0.9634603147784678,
+      "iou": 0.9364481333395739,
+      "dice_global": 0.9691934774051895,
+      "iou_global": 0.9402283126473385,
+      "n_images": 548
     },
     "CSP": {
-      "dice": 0.7083285240819827,
-      "iou": 0.5483813316993464,
-      "ground_truth_pixels": 56459
+      "dice": 0.6059363793501416,
+      "iou": 0.5207122626863759,
+      "dice_global": 0.7378499191579748,
+      "iou_global": 0.5845976087611775,
+      "n_images": 322
     },
     "Lateral ventricles": {
-      "dice": 0.6745347096640218,
-      "iou": 0.5089040917043111,
-      "ground_truth_pixels": 58976
+      "dice": 0.55954173108546,
+      "iou": 0.4684959773717091,
+      "dice_global": 0.690284596360415,
+      "iou_global": 0.5270493073855389,
+      "n_images": 268
     },
-    "mean_foreground": {
-      "dice": 0.7820093988594601,
-      "iou": 0.6620775276941679
-    },
-    "note": "A structure absent from both prediction and ground truth has undefined Dice/IoU (null)."
+    "mean_fg": {
+      "dice": 0.7096461417380232,
+      "iou": 0.6418854577992197
+    }
   },
-  "annotation_context": "Masks are approximate geometric annotations; metrics measure agreement with supplied masks, not exact anatomical boundaries.",
-  "class_order": [
-    "Background",
-    "Brain",
-    "CSP",
-    "Lateral ventricles"
-  ]
+  "multitask": {
+    "Brain": {
+      "dice": 0.9628537223050617,
+      "iou": 0.9350834931273321,
+      "dice_global": 0.9678221478319433,
+      "iou_global": 0.9376505665172564,
+      "n_images": 548
+    },
+    "CSP": {
+      "dice": 0.6238592597039556,
+      "iou": 0.538546057185801,
+      "dice_global": 0.7431549502827858,
+      "iou_global": 0.5912860542753405,
+      "n_images": 320
+    },
+    "Lateral ventricles": {
+      "dice": 0.578045818991523,
+      "iou": 0.483786142074411,
+      "dice_global": 0.7025185958501893,
+      "iou_global": 0.5414479110091928,
+      "n_images": 278
+    },
+    "mean_fg": {
+      "dice": 0.7215862670001801,
+      "iou": 0.6524718974625147
+    },
+    "presence_head": {
+      "Brain": {
+        "accuracy": 0.9927007299270073,
+        "f1": 0.9963369963369964
+      },
+      "CSP": {
+        "accuracy": 0.8412408759124088,
+        "f1": 0.8438061041292639
+      },
+      "LV": {
+        "accuracy": 0.8704379562043796,
+        "f1": 0.8453159041394336
+      }
+    }
+  },
+  "note": "Evaluated at the 320x224 network resolution against masks rendered from the CVAT ellipse/boxes. Per-image Dice averaged over images where GT or prediction contains the class (an empty prediction for a present structure, or a false-positive on an absent one, scores 0)."
 }

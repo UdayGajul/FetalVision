@@ -1,0 +1,53 @@
+{
+  "qa_exact_match_by_type": {
+    "csp_marked": 0.825,
+    "head_circumference": 0.7125,
+    "head_size_in_frame": 0.95,
+    "location": 0.9,
+    "lv_marked": 0.925,
+    "plane": 0.8125,
+    "structures": 0.775
+  },
+  "qa_counts": {
+    "csp_marked": 80,
+    "head_circumference": 80,
+    "head_size_in_frame": 80,
+    "location": 80,
+    "lv_marked": 80,
+    "plane": 80,
+    "structures": 80
+  },
+  "qa_exact_match_overall": 0.8428571428571429,
+  "head_circumference_abs_error_mm_mean": 3.0,
+  "report_bleu": 85.8875957649732,
+  "report_rouge1_f": 0.916246331463824,
+  "report_rougeL_f": 0.8925133854654718,
+  "n_reports": 100,
+  "full_test_set": {
+    "qa_exact_match_by_type": {
+      "plane": 0.8716049382716049,
+      "structures": 0.7390510948905109,
+      "csp_marked": 0.8485401459854015,
+      "lv_marked": 0.8686131386861314,
+      "location": 0.923671497584541,
+      "head_size_in_frame": 0.9632352941176471,
+      "head_circumference": 0.655860349127182
+    },
+    "qa_counts": {
+      "plane": 405,
+      "structures": 548,
+      "csp_marked": 548,
+      "lv_marked": 548,
+      "location": 1035,
+      "head_size_in_frame": 544,
+      "head_circumference": 401
+    },
+    "qa_exact_match_overall": 0.8543062794738149,
+    "head_circumference_abs_error_mm_mean": 3.5660847880299253,
+    "report_bleu": 87.08073720819985,
+    "report_rouge1_f": 0.9230542747245861,
+    "report_rougeL_f": 0.9024299089378945,
+    "n_reports": 548
+  },
+  "note": "CV pipeline (single-task classifier + U-Net + ellipse fit) answering the VLM test questions and filling the report template from predicted facts. Top-level numbers use the same test subset as the Colab notebook (80 QA per type, 100 reports, seed 2026); 'full_test_set' uses every test sample."
+}

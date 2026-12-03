@@ -1,0 +1,80 @@
+{
+  "head_ellipse_circumference_mm (HC-equivalent)": {
+    "mae": 3.5963971593100985,
+    "median_ae": 2.5636860915660407,
+    "mean_signed_error": 0.06104151288401968,
+    "mape_%": 1.5235147788476147,
+    "pearson_r": 0.9970814380651833,
+    "n": 401,
+    "mae_TT": 3.2917097581609736,
+    "mae_TC": 2.9819124895355937,
+    "mae_TV": 5.194584544629234
+  },
+  "head_ellipse_long_axis_mm": {
+    "mae": 1.8875528918101285,
+    "median_ae": 1.3985051128973396,
+    "mean_signed_error": -0.07966380700645516,
+    "mape_%": 2.2408903182718074,
+    "pearson_r": 0.993131305186283,
+    "n": 401,
+    "mae_TT": 1.8504641772886623,
+    "mae_TC": 1.7034032304478057,
+    "mae_TV": 2.21468275687205
+  },
+  "head_ellipse_short_axis_mm (BPD-like, outer-outer)": {
+    "mae": 0.9927775257681741,
+    "median_ae": 0.7812958992612451,
+    "mean_signed_error": 0.1402003879630988,
+    "mape_%": 1.4844125086766047,
+    "pearson_r": 0.9978036141718533,
+    "n": 401,
+    "mae_TT": 0.9620068715571658,
+    "mae_TC": 0.7910093737840393,
+    "mae_TV": 1.3235792418397603
+  },
+  "head_ellipse_circumference_px (Diverse, no pixel size)": {
+    "mae": 20.793309815451398,
+    "median_ae": 15.482055597185763,
+    "mean_signed_error": 8.825230538743767,
+    "mape_%": 1.4744402454865846,
+    "pearson_r": 0.9925016382602352,
+    "n": 143
+  },
+  "CSP_box_length_mm": {
+    "mae": 1.8995365747167765,
+    "median_ae": 1.524818740810082,
+    "mean_signed_error": 0.7685907478772693,
+    "mape_%": 21.19197464744818,
+    "pearson_r": 0.5985795546722453,
+    "n": 170
+  },
+  "CSP_box_width_mm": {
+    "mae": 1.0992395094662224,
+    "median_ae": 0.9475335410369885,
+    "mean_signed_error": 0.8766148022154184,
+    "mape_%": 24.288022576193942,
+    "pearson_r": 0.7381899108509189,
+    "n": 170
+  },
+  "LV_box_length_mm": {
+    "mae": 2.02406845888519,
+    "median_ae": 1.3877551023600034,
+    "mean_signed_error": 0.3541861469622966,
+    "mape_%": 19.69309577857804,
+    "pearson_r": 0.47614633304270804,
+    "n": 115
+  },
+  "LV_box_width_mm": {
+    "mae": 1.0872458085577883,
+    "median_ae": 0.9438956865616346,
+    "mean_signed_error": 0.6297069411330382,
+    "mape_%": 21.235545168083632,
+    "pearson_r": 0.5179930614567276,
+    "n": 115
+  },
+  "coverage": {
+    "test_images_with_gt_ellipse_and_pixel_size": 401,
+    "with_predicted_ellipse": 401
+  },
+  "definitions": "Ground truth = the annotated brain ellipse (which the dataset paper states includes the skull) and rotated CSP/LV boxes, scaled by the CSV 'Pixel in mm'. Prediction = ellipse fitted (cv2.fitEllipse) to the predicted head mask and min-area rectangles of predicted CSP/LV regions. The circumference is reported as HC-equivalent; the short axis is BPD-like (outer-to-outer), not a caliper BPD."
+}

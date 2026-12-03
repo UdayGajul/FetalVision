@@ -6,6 +6,7 @@ Core ML outputs are compared numerically against PyTorch on real test images.
 """
 from __future__ import annotations
 
+import subprocess
 import time
 import traceback
 
@@ -82,38 +83,48 @@ def main():
         except Exception as e:
             r["onnx"] = {"error": repr(e)[:300]}
             traceback.print_exc()
-        # Core ML
+        # Core ML (neuralnetwork backend: the mlprogram writer has no Python 3.15 build). Converted here,
+        # then compiled and executed natively by src/coreml_bench.swift (Core ML python bindings can't load on 3.15).
         try:
             import coremltools as ct
             traced = torch.jit.trace(w, x1)
             ml = ct.convert(traced, inputs=[ct.TensorType(name="image", shape=(1, 1, IN_H, IN_W))],
-                            convert_to="mlprogram", compute_precision=ct.precision.FLOAT16,
-                            minimum_deployment_target=ct.target.macOS13)
-            f = EXP / f"{name}.mlpackage"
+                            convert_to="neuralnetwork")
+            f = EXP / f"{name}.mlmodel"
             ml.save(str(f))
-            size = sum(q.stat().st_size for q in f.rglob("*") if q.is_file()) / 1e6
-            rr = {"path": str(f.relative_to(ROOT)), "MB": size}
-            try:
-                inp = {"image": x1.numpy()}
-                o = ml.predict(inp)
-                rr["latency_ms_coreml_bs1(all compute units)"] = bench(lambda: ml.predict(inp), 30)
-                with torch.no_grad():
-                    ref = w(x1)
-                keys = list(o.keys())
-                errs, agree = [], []
-                for i in range(8):
-                    xi = {"image": xs[i:i + 1].numpy()}
-                    oi = ml.predict(xi)
-                    with torch.no_grad():
-                        ri = w(xs[i:i + 1])
-                    for k, t in zip(sorted(keys, key=lambda k: np.asarray(o[k]).size), sorted(ri, key=lambda t: t.numel())):
-                        a = np.asarray(oi[k]).reshape(t.shape)
-                        errs.append(float(np.abs(a - t.numpy()).max()))
-                        agree.append(float((a.argmax(1) == t.numpy().argmax(1)).mean()))
-                rr["max_abs_diff_vs_torch"] = max(errs)
-                rr["argmax_agreement_vs_torch"] = float(np.mean(agree))
-            except Exception as e:
-                rr["predict_error"] = repr(e)[:300]
+            rr = {"path": str(f.relative_to(ROOT)), "MB": f.stat().st_size / 1e6, "backend": "neuralnetwork"}
+            xin = EXP / "_in.f32"
+            xs[:8].numpy().astype(np.float32).tofile(xin)
+            with torch.no_grad():
+                ref = [t.numpy() for t in w(xs[:8])]
+            for units in ("all", "gpu", "cpu"):
+                o = subprocess.run(["swift", str(ROOT / "src" / "coreml_bench.swift"), str(f), str(xin),
+                                    str(EXP / "_out.f32"), "30", units], capture_output=True, text=True, timeout=900)
+                lat = [l for l in o.stdout.splitlines() if l.startswith("LATENCY_MS")]
+                if not lat:
+                    rr[f"swift_error_{units}"] = (o.stderr or o.stdout)[-300:]
+                    continue
+                rr[f"latency_ms_coreml_{units}_bs1"] = float(lat[0].split()[1])
+                if units == "all":
+                    got = np.fromfile(EXP / "_out.f32", dtype=np.float32)
+                    sizes = [r_.size // 8 for r_ in ref]
+                    # outputs are sorted by name in Swift; match tensors by element count
+                    per_img = got.reshape(8, -1)
+                    order = sorted(range(len(ref)), key=lambda k: sizes[k])
+                    names_sizes = sorted(sizes)
+                    errs, agree, off = [], [], 0
+                    chunks = {}
+                    # split each image's vector by the Swift name order: try every permutation of sizes
+                    import itertools
+                    for perm in itertools.permutations(range(len(ref))):
+                        offs = np.cumsum([0] + [sizes[k] for k in perm])
+                        cand = {k: per_img[:, offs[j]:offs[j + 1]].reshape(ref[k].shape) for j, k in enumerate(perm)}
+                        e = max(float(np.abs(cand[k] - ref[k]).max()) for k in cand)
+                        if not chunks or e < chunks["e"]:
+                            chunks = {"e": e, "cand": cand}
+                    rr["max_abs_diff_vs_torch"] = chunks["e"]
+                    rr["argmax_agreement_vs_torch"] = float(np.mean([(chunks["cand"][k].argmax(1) == ref[k].argmax(1)).mean()
+                                                                     for k in chunks["cand"]]))
             r["coreml"] = rr
         except Exception as e:
             r["coreml"] = {"error": repr(e)[:300]}

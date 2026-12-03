@@ -18,7 +18,7 @@ STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 def normalize(x: torch.Tensor) -> torch.Tensor:
     """x: (B,1,H,W) in [0,1] -> ImageNet-normalised 3-channel tensor."""
     x = x.expand(-1, 3, -1, -1)
-    return (x - MEAN.to(x.device)) / STD.to(x.device)
+    return (x - MEAN.to(x.device, x.dtype)) / STD.to(x.device, x.dtype)
 
 
 class ConvBlock(nn.Sequential):
