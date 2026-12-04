@@ -32,9 +32,10 @@ from vlm_local import LocalVLM  # noqa: E402
 EX_DIR = ROOT / "app" / "examples"
 PIPE = Pipeline()
 VLM = LocalVLM()
-PIXEL_MM = {}
+PIXEL_MM, GT = {}, {}
 if ANN_PATH.exists():
     for r in json.load(open(ANN_PATH))["images"]:
+        GT[r["name"]] = r
         if r["pixel_mm"]:
             PIXEL_MM[r["name"]] = r["pixel_mm"]
 
@@ -44,6 +45,40 @@ def lookup_pixel_mm(path):
     if not path:
         return None
     return PIXEL_MM.get(Path(path).name)
+
+
+def gt_check(path, r, px):
+    """If the uploaded file is a dataset image (same file name), compare the outputs with its annotation."""
+    g = GT.get(Path(path).name)
+    if g is None:
+        return ("### Ground truth check\nNot a dataset image (file name not found in the annotations), so there is "
+                "nothing to compare with. Use images from the `test_set/` folder to verify results.")
+    ok = lambda b: "✅" if b else "❌"  # noqa: E731
+    L = [f"### Ground truth check - `{g['group']}/{g['name']}` ({g['split']} split)"]
+    if g["split"] != "test":
+        L.append(f"**Warning:** this image is in the **{g['split']}** split, so the model saw it (or tuned on it) "
+                 "during development. Only test-split images give an honest check.")
+    L += ["", "| | annotation (truth) | model | match |", "|---|---|---|---|"]
+    if g["plane"]:
+        L.append(f"| plane | {g['plane']} | {r.get('plane')} | {ok(g['plane'] == r.get('plane'))} |")
+    else:
+        L.append(f"| plane | *no plane label (Diverse/HC18 image) - cannot be checked* | {r.get('plane')} | – |")
+    seg, yp = r.get("seg_present", {}), r.get("yolo_present", {})
+    for s in ("Brain", "CSP", "LV"):
+        found = bool(seg.get(s) or yp.get(s))
+        L.append(f"| {s} | {'annotated' if g['present'][s] else 'not annotated'} | {'found' if found else 'not found'} | "
+                 f"{ok(bool(g['present'][s]) == found)} |")
+    h, gt = (r.get("bio") or {}).get("head"), g["gt"]
+    if h and gt.get("head_circ_px"):
+        if px and gt.get("head_circ_mm"):
+            for k, lab in (("circ", "head circumference"), ("major", "long axis"), ("minor", "short axis")):
+                t, m = gt[f"head_{k}_mm"], h[f"{k}_mm"]
+                L.append(f"| {lab} | {t:.1f} mm | {m:.1f} mm | error {m - t:+.1f} mm ({100 * abs(m - t) / t:.1f}%) |")
+        else:
+            t, m = gt["head_circ_px"], h["circ_px"]
+            L.append(f"| head circumference | {t:.0f} px | {m:.0f} px | error {m - t:+.1f} px ({100 * abs(m - t) / t:.1f}%) |")
+    L.append("\nFor reference, on the whole test set: plane accuracy 86.9%, head-circumference mean error 3.6 mm (1.5%).")
+    return "\n".join(L)
 
 
 def fmt_status():
@@ -111,7 +146,7 @@ def analyze(path, manual_mm, yolo_conf, use_mt, use_vlm):
                                                 "seg_present", "yolo_present", "boxes", "consistency", "quality",
                                                 "quality_components", "seg_pixels", "pixel_mm")}
     return (head, r.get("probs", {}), r.get("gradcam"), r.get("yolo_image"), r.get("seg_overlay"), rows, report,
-            str(pdf_path), json.loads(json.dumps(det, default=float)))
+            str(pdf_path), json.loads(json.dumps(det, default=float)), gt_check(path, r, px))
 
 
 def build():
@@ -134,6 +169,7 @@ def build():
             with gr.Column(scale=2):
                 head = gr.Markdown()
                 probs = gr.Label(label="Plane probabilities (calibrated, MC-dropout mean)", num_top_classes=3)
+                gtbox = gr.Markdown()
         with gr.Row():
             cam = gr.Image(label="Grad-CAM (what the classifier looks at)")
             det = gr.Image(label="YOLO detections")
@@ -144,7 +180,7 @@ def build():
         with gr.Row():
             pdf = gr.File(label="PDF report")
             js = gr.JSON(label="Raw outputs")
-        outs = [head, probs, cam, det, seg, meas, rep, pdf, js]
+        outs = [head, probs, cam, det, seg, meas, rep, pdf, js, gtbox]
         btn.click(analyze, [inp, mm, conf, use_mt, use_vlm], outs)
         inp.change(lambda p, a, b, c, d: analyze(p, a, b, c, d) if p else [gr.update()] * len(outs),
                    [inp, mm, conf, use_mt, use_vlm], outs)

@@ -14,3 +14,4 @@ logs/
 exports/
 models/old/
 models/**/*.pt
+test_set/
