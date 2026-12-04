@@ -446,8 +446,8 @@ def main():
             for x_, vv in zip(xs, v):
                 axs[0].text(x_ + (j - 0.5) * 0.38, vv + 0.01, f"{vv:.2f}", ha="center", fontsize=7, color=TEXT2)
         axs[0].set_xticks(xs, [l for _, l in keys_], fontsize=8)
-        axs[0].set_ylim(0, 1.08)
-        axs[0].legend(fontsize=8, loc="lower left")
+        axs[0].set_ylim(0, 1.22)
+        axs[0].legend(fontsize=8, loc="upper center", ncol=2)
         axs[0].set_title("Test-set quality")
         for ax, key, title in ((axs[1], "params_M", "Parameters (M)"), (axs[2], "latency_ms_mps_bs1", "Latency, Mac GPU (ms)")):
             v = [comp[n_][key] for n_ in names]

@@ -8,9 +8,9 @@ From one ultrasound image, FetalVision produces:
 | Output | How |
 |---|---|
 | Standard plane (trans-thalamic / trans-cerebellar / trans-ventricular) | ResNet-18 classifier (ImageNet init), temperature-scaled |
-| Confidence + "needs expert review" flag | MC-dropout (30 samples); threshold chosen on validation for ≥95 % accepted accuracy |
+| Confidence + "needs expert review" flag | MC-dropout (30 samples); flags images below the 25th percentile of validation confidence (fixed review budget) |
 | Grad-CAM heatmap | last ResNet stage |
-| Structure boxes (Brain, CSP, LV) | YOLO11n |
+| Structure boxes (Brain, CSP, LV) | YOLO11n (640 px) |
 | Segmentation (Background / Brain / CSP / LV) | U-Net with ResNet-18 encoder |
 | Head-ellipse biometry in mm (HC-equivalent, long/short axis), CSP/LV size | ellipse fitted to the predicted head mask × CSV pixel spacing |
 | Anatomical consistency check | predicted plane vs structures found (training-label priors) and YOLO vs U-Net agreement |

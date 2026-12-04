@@ -8,8 +8,8 @@
     "mean_dice": 0.7096461417380232,
     "mean_iou": 0.6418854577992197,
     "params_M": 25.506183,
-    "latency_ms_mps_bs1": 71.72129948933919,
-    "latency_ms_cpu_bs1": 52.96351909637451,
+    "latency_ms_mps_bs1": 13.743964831034344,
+    "latency_ms_cpu_bs1": 36.8025541305542,
     "ece_ts_mc": 0.053688830284424775
   },
   "multi-task (shared encoder)": {
@@ -21,8 +21,8 @@
     "mean_dice": 0.7215862670001801,
     "mean_iou": 0.6524718974625147,
     "params_M": 14.33121,
-    "latency_ms_mps_bs1": 69.08543109893799,
-    "latency_ms_cpu_bs1": 35.346293449401855,
+    "latency_ms_mps_bs1": 8.48559538523356,
+    "latency_ms_cpu_bs1": 27.785873413085938,
     "ece_ts_mc": 0.03886101952305549
   }
 }

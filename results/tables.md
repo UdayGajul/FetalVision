@@ -68,6 +68,19 @@ Per-class (multitask):
 | CSP | 84.1% | 0.844 |
 | LV | 87.0% | 0.845 |
 
+### YOLO detection
+
+| split | class | precision | recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|---|
+| val | all | 0.868 | 0.854 | 0.889 | 0.584 |
+| val | Brain | 0.997 | 1.000 | 1.000 | 0.951 |
+| val | CSP | 0.854 | 0.865 | 0.899 | 0.471 |
+| val | LV | 0.753 | 0.699 | 0.767 | 0.330 |
+| test | all | 0.857 | 0.879 | 0.896 | 0.588 |
+| test | Brain | 0.993 | 1.000 | 1.000 | 0.956 |
+| test | CSP | 0.833 | 0.874 | 0.892 | 0.452 |
+| test | LV | 0.745 | 0.764 | 0.796 | 0.357 |
+
 ### Biometry (test)
 
 | measurement | MAE | median AE | bias | MAPE | Pearson r | n | MAE TT | MAE TC | MAE TV |
@@ -104,16 +117,68 @@ Combined flag (uncertain OR not consistent): flags 21.2%, accuracy unflagged 94.
 
 | setup | plane acc | macro F1 | Dice Brain | Dice CSP | Dice LV | mean Dice | mean IoU | params (M) | latency MPS bs1 (ms) | latency CPU bs1 (ms) | ECE |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| single-task (classifier + U-Net) | 86.9% | 0.861 | 0.963 | 0.606 | 0.560 | 0.710 | 0.642 | 25.51 | 71.7 | 53.0 | 0.054 |
-| multi-task (shared encoder) | 86.9% | 0.864 | 0.963 | 0.624 | 0.578 | 0.722 | 0.652 | 14.33 | 69.1 | 35.3 | 0.039 |
+| single-task (classifier + U-Net) | 86.9% | 0.861 | 0.963 | 0.606 | 0.560 | 0.710 | 0.642 | 25.51 | 13.7 | 36.8 | 0.054 |
+| multi-task (shared encoder) | 86.9% | 0.864 | 0.963 | 0.624 | 0.578 | 0.722 | 0.652 | 14.33 | 8.5 | 27.8 | 0.039 |
+
+### Label efficiency (test plane accuracy / macro-F1)
+
+| initialisation | 10% (205 imgs) | 25% (508 imgs) | 50% (1013 imgs) | 100% (2024 imgs) |
+|---|---|---|---|---|
+| scratch | 56.8% / 0.527 | 59.8% / 0.590 | 62.7% / 0.620 | 67.2% / 0.674 |
+| ssl | 67.4% / 0.649 | 71.1% / 0.705 | 76.0% / 0.741 | 81.7% / 0.801 |
+| imagenet | 78.5% / 0.756 | 84.4% / 0.830 | 85.4% / 0.847 | 88.1% / 0.875 |
+| sslin | 80.0% / 0.774 | 84.7% / 0.835 | 87.4% / 0.868 | 87.9% / 0.874 |
+
+SimCLR kNN probe (val plane accuracy, frozen features): ep 0: 56.9%, ep 10: 55.0%, ep 20: 58.9%, ep 30: 60.1%, ep 40: 64.6%, ep 50: 66.3%, ep 60: 64.1%
+
+### Robustness (test)
+
+| corruption | level | acc single | acc multi | Dice single | Dice multi |
+|---|---|---|---|---|---|
+| speckle noise (sigma) | 0 | 86.9% | 86.9% | 0.710 | 0.722 |
+| speckle noise (sigma) | 0.1 | 87.7% | 86.7% | 0.711 | 0.722 |
+| speckle noise (sigma) | 0.2 | 87.9% | 86.7% | 0.711 | 0.720 |
+| speckle noise (sigma) | 0.3 | 88.1% | 87.2% | 0.708 | 0.718 |
+| speckle noise (sigma) | 0.45 | 86.7% | 87.4% | 0.712 | 0.716 |
+| speckle noise (sigma) | 0.6 | 86.9% | 87.9% | 0.711 | 0.715 |
+| gaussian blur (sigma px) | 0 | 86.9% | 86.9% | 0.710 | 0.722 |
+| gaussian blur (sigma px) | 1 | 87.2% | 87.2% | 0.709 | 0.720 |
+| gaussian blur (sigma px) | 2 | 87.9% | 87.4% | 0.698 | 0.724 |
+| gaussian blur (sigma px) | 3.5 | 86.2% | 86.7% | 0.683 | 0.711 |
+| gaussian blur (sigma px) | 5 | 84.4% | 85.9% | 0.638 | 0.670 |
+| gaussian blur (sigma px) | 8 | 85.2% | 82.0% | 0.486 | 0.578 |
+| brightness (gain) | 1 | 86.9% | 86.9% | 0.710 | 0.722 |
+| brightness (gain) | 0.8 | 87.2% | 87.4% | 0.712 | 0.722 |
+| brightness (gain) | 0.6 | 87.7% | 86.9% | 0.712 | 0.717 |
+| brightness (gain) | 0.45 | 88.1% | 87.7% | 0.713 | 0.717 |
+| brightness (gain) | 0.3 | 86.2% | 85.9% | 0.707 | 0.709 |
+| brightness (gain) | 0.2 | 77.8% | 80.2% | 0.683 | 0.682 |
+| contrast (factor) | 1 | 87.2% | 86.9% | 0.709 | 0.720 |
+| contrast (factor) | 0.8 | 86.9% | 86.9% | 0.709 | 0.724 |
+| contrast (factor) | 0.6 | 87.4% | 87.4% | 0.708 | 0.717 |
+| contrast (factor) | 0.45 | 87.7% | 87.9% | 0.710 | 0.714 |
+| contrast (factor) | 0.3 | 82.7% | 86.4% | 0.704 | 0.701 |
+| contrast (factor) | 0.2 | 67.9% | 81.0% | 0.685 | 0.651 |
+| gamma | 1 | 86.9% | 86.9% | 0.710 | 0.722 |
+| gamma | 1.3 | 87.4% | 86.9% | 0.711 | 0.722 |
+| gamma | 1.6 | 88.4% | 87.2% | 0.710 | 0.715 |
+| gamma | 2.0 | 87.9% | 85.9% | 0.693 | 0.702 |
+| gamma | 2.5 | 85.7% | 85.9% | 0.665 | 0.672 |
+| gamma | 3.0 | 84.4% | 84.7% | 0.619 | 0.616 |
+| JPEG quality | 100 | 86.9% | 87.2% | 0.709 | 0.722 |
+| JPEG quality | 60 | 86.9% | 86.9% | 0.708 | 0.721 |
+| JPEG quality | 40 | 87.4% | 87.2% | 0.709 | 0.723 |
+| JPEG quality | 25 | 86.9% | 87.4% | 0.716 | 0.722 |
+| JPEG quality | 15 | 86.4% | 85.9% | 0.710 | 0.722 |
+| JPEG quality | 8 | 87.9% | 87.2% | 0.699 | 0.721 |
 
 ### Efficiency (Apple M5, batch 1)
 
 | model | params (M) | size (MB) | PyTorch CPU | PyTorch MPS fp32 | PyTorch MPS fp16 | MPS bs32 img/s | Core ML all (ANE) | Core ML GPU | Core ML CPU | Core ML vs torch argmax agree | ONNX |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| plane_cls | 11.18 | 44.8 | 11.7 | 25.6 | 20.5 | 153 | 0.71 | 6.7 | 8.4 | 100.00% | passed |
-| seg_unet | 14.33 | 57.4 | 44.1 | 38.8 | 42.9 | 68 | 1.51 | 23.6 | 22.8 | 99.99% | passed |
-| multitask | 14.33 | 57.4 | 55.2 | 38.9 | 34.1 | 62 | 1.56 | 18.7 | 22.2 | 99.99% | passed |
+| plane_cls | 11.18 | 44.8 | 8.9 | 5.0 | 4.5 | 439 | 0.61 | 2.6 | 6.5 | 100.00% | passed |
+| seg_unet | 14.33 | 57.4 | 28.6 | 8.3 | 7.4 | 197 | 1.08 | 4.5 | 13.7 | 99.99% | passed |
+| multitask | 14.33 | 57.4 | 27.5 | 8.4 | 7.4 | 196 | 1.10 | 4.9 | 13.8 | 100.00% | passed |
 
 ### Vision-language (test subset: 80 QA per type, 100 reports)
 

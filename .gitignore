@@ -13,3 +13,4 @@ work/
 logs/
 exports/
 models/old/
+models/**/*.pt
