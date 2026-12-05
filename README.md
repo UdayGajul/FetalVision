@@ -24,6 +24,18 @@ Also in the project:
 - **calibration** (ECE, reliability diagram), **robustness curves** (speckle, blur, brightness, contrast, gamma, JPEG),
 - **ONNX / Core ML export** with latency measurements.
 
+### Headline results (held-out test set, patient-grouped split)
+
+| Task | Result |
+|---|---|
+| Plane classification (405 images) | 86.9% accuracy, macro-F1 0.861 |
+| Uncertainty flag (25% review budget) | 94.2% accuracy on accepted images, 19.5% flagged |
+| YOLO detection | mAP@0.5 0.896, mAP@0.5:0.95 0.588 |
+| Segmentation Dice (Brain / CSP / LV) | 0.963 / 0.606 / 0.560 |
+| HC-equivalent | MAE 3.60 mm (1.5%), r 0.997 |
+| Multi-task vs single-task | same accuracy, 44% fewer params, 38% faster |
+| Fine-tuned VLM | pending the Colab run |
+
 All numbers are in **[RESULTS.md](RESULTS.md)**, and the talk outline is in **[PRESENTATION.md](PRESENTATION.md)**.
 The Colab steps for the VLM are in **[COLAB_GUIDE.md](COLAB_GUIDE.md)**.
 
@@ -76,6 +88,7 @@ python3 src/vlm/import_colab_results.py    # after Colab: metrics -> results/vlm
 
 # demo
 python3 src/make_examples.py
+python3 src/export_test_set.py             # -> test_set/ (548 test images by true plane) + ground_truth.csv
 python3 app/demo.py                        # http://127.0.0.1:7860
 ```
 
@@ -87,13 +100,19 @@ python3 app/demo.py                        # http://127.0.0.1:7860
 python3 app/demo.py
 ```
 
-Open <http://127.0.0.1:7860> and click one of the seven test-set examples, or upload an image. The page shows:
+Open <http://127.0.0.1:7860> and click one of the seven test-set examples, or drag in any image from
+`test_set/` (made by `python3 src/export_test_set.py`; folders are named by the true plane). The page shows:
 
 - plane, calibrated confidence and the uncertainty flag,
 - the Grad-CAM, YOLO and segmentation images,
 - measurements in mm (pixel spacing comes from the dataset CSV for dataset images; you can also type it in),
 - the consistency check and the quality score,
-- the text report and a **PDF report download**.
+- the text report and a **PDF report download**,
+- a **ground-truth check**: for a dataset image, the panel shows the annotated plane, structures and head
+  measurements next to the model's output, with the error. It warns you if the image is not from the test split.
+
+`test_set/ground_truth.csv` lists every test image with its truth and the model's evaluation output
+(filter `model_correct = NO` for the 53 misclassified images).
 
 A checkbox switches the demo to the multi-task model. If `models/vlm_adapter/` contains the LoRA adapter
 from Colab, the text report comes from the fine-tuned VLM; if not, the demo falls back to the template report.
@@ -128,6 +147,7 @@ src/train_yolo.py, evaluate_yolo.py
 src/pipeline.py            inference: MC-dropout, Grad-CAM, segmentation post-processing, biometry, consistency, quality
 src/evaluate_all.py        test-set metrics + figures; writes results/pipeline_config.json for the demo
 src/robustness.py, label_efficiency.py, export_models.py, report_pdf.py, make_examples.py
+src/export_test_set.py     -> test_set/ + ground_truth.csv for checking results by hand
 src/make_text_dataset.py   label-derived reports + QA (no diagnostic vocabulary, enforced by regex)
 src/make_colab_package.py  -> colab_package.zip
 src/vlm/                   vlm_utils (collator/generation/metrics), notebook builder, local tests, baseline
@@ -135,5 +155,6 @@ app/demo.py, app/vlm_local.py, app/examples/
 notebooks/colab_vlm_finetune.ipynb
 models/                    checkpoints (+ models/vlm_adapter/ after Colab)
 results/                   metrics JSON + results/figures/*.png
+test_set/                  copies of the 548 test images + ground_truth.csv (not in git)
 backup/pre_rewrite_2026-12-04/   the previous version of the project (code, logs, checkpoints)
 ```
