@@ -37,7 +37,7 @@ Also in the project:
 | Fine-tuned VLM | pending the Colab run |
 
 All numbers are in **[RESULTS.md](RESULTS.md)**, and the talk outline is in **[PRESENTATION.md](PRESENTATION.md)**.
-The Colab steps for the VLM are in **[COLAB_GUIDE.md](COLAB_GUIDE.md)**.
+The Colab steps for the VLM are in **[COLAB_GUIDE.md](COLAB_GUIDE.md)**, and related work is in **[LITERATURE_SURVEY.md](LITERATURE_SURVEY.md)**.
 
 > Research/education prototype. It describes annotated anatomy only and makes no clinical interpretation.
 
