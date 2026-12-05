@@ -182,16 +182,16 @@ SimCLR kNN probe (val plane accuracy, frozen features): ep 0: 56.9%, ep 10: 55.0
 
 ### Vision-language (test subset: 80 QA per type, 100 reports)
 
-| metric | cv_pipeline_template |
-|---|---|
-| csp_marked | 82.5% |
-| head_circumference | 71.2% |
-| head_size_in_frame | 95.0% |
-| location | 90.0% |
-| lv_marked | 92.5% |
-| plane | 81.2% |
-| structures | 77.5% |
-| **QA overall** | 84.3% |
-| report BLEU | 85.9 |
-| report ROUGE-1 F | 0.916 |
-| report ROUGE-L F | 0.893 |
+| metric | zero_shot_base | fine_tuned | cv_pipeline_template |
+|---|---|---|---|
+| csp_marked | 30.0% | 52.5% | 82.5% |
+| head_circumference | 0.0% | 20.0% | 71.2% |
+| head_size_in_frame | 0.0% | 70.0% | 95.0% |
+| location | 0.0% | 83.8% | 90.0% |
+| lv_marked | 70.0% | 62.5% | 92.5% |
+| plane | 0.0% | 60.0% | 81.2% |
+| structures | 30.0% | 46.2% | 77.5% |
+| **QA overall** | 18.6% | 56.4% | 84.3% |
+| report BLEU | 1.7 | 73.8 | 85.9 |
+| report ROUGE-1 F | 0.147 | 0.853 | 0.916 |
+| report ROUGE-L F | 0.127 | 0.826 | 0.893 |

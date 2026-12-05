@@ -85,9 +85,11 @@ all → consistency check + quality score → template or VLM report → PDF
 ## Slide 8: Vision-language report (0:50)
 
 - A text dataset built only from labels: 22.8k train QA/report samples, with diagnostic words blocked by regex.
-- Qwen3-VL-2B with QLoRA (4-bit, fp16) on a Colab T4: 17.4M trainable parameters, resumable, about 2 h.
+- Qwen3-VL-2B with QLoRA (4-bit, fp16) on a Colab T4: 17.4M trainable parameters, resumable.
 - CV-pipeline baseline on the same questions: **84.3% QA exact match**, BLEU 85.9.
-- The zero-shot VLM invents findings, which is why we fine-tune. Fine-tuned numbers are *pending the Colab run*.
+- Colab T4 run: 750 steps in 46.5 min. Test QA went from **18.6% (zero-shot) to 56.4%**, and BLEU from 1.7 to 73.8.
+- **Honest result: still worse than the CV pipeline + template (84.3%).** It mostly gives the majority answer
+  (TT for 76/80 plane questions, "no" for every CSP/LV question), so the template stays the default.
 - The demo falls back to the template report when the adapter is missing.
 
 ## Slide 9: Live demo (2:00)
@@ -112,7 +114,7 @@ Run `python3 app/demo.py` and open <http://127.0.0.1:7860>.
   - External test (HC18, with a correct mapping).
   - Contour labels for CSP/LV.
   - A TT/TV-specific cue such as the thalami.
-  - Finish the VLM run.
+  - A stronger VLM: more epochs, higher resolution, class-balanced plane questions.
 
 ---
 
@@ -152,6 +154,11 @@ are efficiency (44% fewer parameters, 38% faster), calibration and robustness at
 It compares the predicted plane with the structures found, using priors from the training labels, and compares YOLO
 with the U-Net. It rarely fires (8 of 405 images) because TT and TV both contain the CSP and the LV. We report it as a
 weak signal, not a selling point.
+
+**Q: Why is the fine-tuned VLM worse than your template?**
+It learned the report format (BLEU 1.7 → 73.8) but not enough of the image content. With a 2B model in 4-bit, one
+epoch over 6k samples and a loss that plateaued by step 100, it falls back on the most common answer. The CV models
+are trained directly on each task, so their facts are more accurate. We keep the template as the default.
 
 **Q: Could the VLM produce a diagnosis?**
 The training text contains only label-derived facts, with diagnostic vocabulary blocked by regex. Even so, the

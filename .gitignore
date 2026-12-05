@@ -15,3 +15,6 @@ exports/
 models/old/
 models/**/*.pt
 test_set/
+
+# VLM adapter weights from Colab (70 MB) - keep metrics in results/ only
+models/vlm_adapter/

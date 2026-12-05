@@ -246,27 +246,55 @@ Fine-tuning setup:
     describes the images but invents findings, which is why fine-tuning is needed.
   - Checkpoint resume was tested (`src/vlm/test_trainer_resume.py`).
 
-**The Colab fine-tuning has not been run yet**, so there are no fine-tuned VLM numbers. The baseline below is the CV
-pipeline from sections 1–5 answering the same questions with its template. It is scored on the same test subset as
-the notebook (80 questions per type, 100 reports) with the same scoring code (`src/vlm/eval_pipeline_qa.py`).
+**Colab run (Tesla T4, done):**
 
-| metric | CV pipeline + template |
-|---|---|
-| plane | 81.2% |
-| structures | 77.5% |
-| CSP marked | 82.5% |
-| LV marked | 92.5% |
-| location | 90.0% |
-| head size in frame | 95.0% |
-| head circumference (±5% counted correct) | 71.2% |
-| **QA overall (exact match)** | **84.3%** |
-| report BLEU | 85.9 |
-| report ROUGE-1 F | 0.916 |
-| report ROUGE-L F | 0.893 |
+- 6,000 training samples (balanced over question types, fixed seed), 1 epoch, 750 optimizer steps
+  (batch 4 × grad-accumulation 2). Training took 46.5 min; the 110-min budget was not hit.
+- Training loss fell from 2.56 (step 10) to about 0.19 by step 100 and then stayed flat (0.15–0.21) until
+  step 750. Curve: `results/figures/vlm_training_loss.png`.
+- Test evaluation: 80 questions per type (560) + 100 reports, the same subset and scoring code as the pipeline
+  baseline. It took 33.6 min.
+- The zero-shot column was scored on a smaller subset (10 questions per type, 5 reports), so it is only indicative.
 
-On the full test set, the template reports score BLEU 87.1 and ROUGE-L 0.902. When the adapter comes back from
-Colab, `python3 src/vlm/import_colab_results.py` adds columns for the zero-shot base and the fine-tuned model to
-`results/tables.md`, plus `results/figures/vlm_qa_by_type.png`.
+| metric | Qwen3-VL-2B zero-shot | Qwen3-VL-2B + QLoRA (ours) | CV pipeline + template |
+|---|---|---|---|
+| plane | 0.0% | 60.0% | 81.2% |
+| structures | 30.0% | 46.2% | 77.5% |
+| CSP marked | 30.0% | 52.5% | 82.5% |
+| LV marked | 70.0% | 62.5% | 92.5% |
+| location | 0.0% | 83.8% | 90.0% |
+| head size in frame | 0.0% | 70.0% | 95.0% |
+| head circumference (±5% counted correct) | 0.0% | 20.0% | 71.2% |
+| head circumference mean abs. error | 201.3 mm | 21.3 mm | 3.0 mm |
+| **QA overall (exact match)** | 18.6% | **56.4%** | **84.3%** |
+| report BLEU | 1.7 | 73.8 | 85.9 |
+| report ROUGE-1 F | 0.147 | 0.853 | 0.916 |
+| report ROUGE-L F | 0.127 | 0.826 | 0.893 |
+
+Figure: `results/figures/vlm_qa_by_type.png`. Raw files: `results/vlm_metrics.json`,
+`results/vlm_test_predictions.json`, `results/sample_outputs.md`.
+
+**What this shows:**
+
+- Fine-tuning works as format learning. The model went from 18.6% to 56.4% QA and from BLEU 1.7 to 73.8. It now
+  writes reports in the exact label-only template and uses no diagnostic language.
+- **The fine-tuned VLM is clearly worse than the CV pipeline + template** (56.4% vs 84.3% QA). Most of its
+  answers are the majority answer, not something read from the image:
+  - plane: it answered "Trans-thalamic" to 76 of the 80 questions (all TC and TV images wrong);
+  - CSP marked / LV marked: it answered "no" to all 160 questions;
+  - head size in frame: it answered "medium" to all 80 questions;
+  - head circumference: answers are rounded to 10 mm, with 21.3 mm mean error against 3.0 mm for the U-Net.
+- **Its reports look like facts but are not.** They copy the label wording ("dataset label", "dataset CSV"),
+  so a wrong plane or an invented pixel spacing reads like ground truth. Example (checked on the Mac): for the TC
+  image Patient01111_Plane3_2_of_3 it wrote "Plane: Trans-thalamic (dataset label)".
+- Likely reasons: a 2B model, 4-bit quantisation, one epoch over 6,000 samples, a small image size, and a loss that
+  plateaued at step 100, which suggests the model learned the text templates quickly and the image-dependent parts
+  little. More epochs, a higher image resolution, or class-balanced plane questions might help; none was tried.
+- **Decision:** the template report driven by the CV pipeline stays the default. In the demo the VLM is an
+  opt-in checkbox (off by default). Its text is labelled as the VLM's, and the pipeline measurements are printed
+  under it. Locally (M5, bf16 on MPS) the adapter loads in about 11 s and writes one report in about 11 s.
+
+On the full test set, the template reports score BLEU 87.1 and ROUGE-L 0.902.
 
 ## 8. Self-supervised pretraining and label efficiency (Part 4)
 
@@ -392,8 +420,9 @@ On the bundled examples:
    dataset's Diverse file names; with a wrong mapping, MAE was about 28 mm. No external-test number is reported.
 10. **Biometry is not clinical.** The ellipse includes the skull, so "HC-equivalent" and "BPD-like" are not
     sonographer caliper measurements and must not be read as such.
-11. **VLM results are pending.** The notebook, package and evaluation are ready and tested locally, but the T4 run
-    has not been done yet. The demo uses the template report until the adapter is placed in `models/vlm_adapter/`.
+11. **The fine-tuned VLM is weak.** QA is 56.4%, against 84.3% for the CV pipeline + template. It mostly gives the
+    majority answer (TT, "no", "medium"), and its reports copy label wording, so its mistakes look like facts. It is
+    kept as an opt-in demo feature, and the template stays the default (section 7).
 12. **Deployment checks are partial.** ONNX was not executed (no onnxruntime for Python 3.15). Core ML latency uses
     one repeated input, so caching effects may make it optimistic.
 13. **Single-centre data.** All images come from one dataset release. There is no evidence of performance on other

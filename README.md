@@ -34,7 +34,7 @@ Also in the project:
 | Segmentation Dice (Brain / CSP / LV) | 0.963 / 0.606 / 0.560 |
 | HC-equivalent | MAE 3.60 mm (1.5%), r 0.997 |
 | Multi-task vs single-task | same accuracy, 44% fewer params, 38% faster |
-| Fine-tuned VLM | pending the Colab run |
+| Fine-tuned VLM (Qwen3-VL-2B + QLoRA) | QA 56.4% (zero-shot 18.6%), BLEU 73.8; worse than the CV pipeline + template (84.3%), so it is opt-in |
 
 All numbers are in **[RESULTS.md](RESULTS.md)**, and the talk outline is in **[PRESENTATION.md](PRESENTATION.md)**.
 The Colab steps for the VLM are in **[COLAB_GUIDE.md](COLAB_GUIDE.md)**, and related work is in **[LITERATURE_SURVEY.md](LITERATURE_SURVEY.md)**.
@@ -114,8 +114,9 @@ Open <http://127.0.0.1:7860> and click one of the seven test-set examples, or dr
 `test_set/ground_truth.csv` lists every test image with its truth and the model's evaluation output
 (filter `model_correct = NO` for the 53 misclassified images).
 
-A checkbox switches the demo to the multi-task model. If `models/vlm_adapter/` contains the LoRA adapter
-from Colab, the text report comes from the fine-tuned VLM; if not, the demo falls back to the template report.
+A checkbox switches the demo to the multi-task model. If `models/vlm_adapter/` contains the LoRA adapter from
+Colab, a second checkbox (off by default) writes the report with the fine-tuned VLM instead. It is less accurate
+than the template report (RESULTS.md section 7), and the first use takes about 10 s to load the model.
 
 ## 4. Key design decisions
 

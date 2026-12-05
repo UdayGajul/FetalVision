@@ -139,7 +139,7 @@ def analyze(path, manual_mm, yolo_conf, use_mt, use_vlm):
     if use_vlm and VLM.available:
         vlm_text = VLM.report(Image.open(path))
         if vlm_text:
-            report = "[Fine-tuned VLM report]\n" + vlm_text + "\n\n[Pipeline measurements]\n" + r["report"]
+            report = "[Fine-tuned VLM report - experimental, unverified; QA accuracy 56% on test]\n" + vlm_text + "\n\n[Pipeline measurements]\n" + r["report"]
     if use_vlm and not VLM.available:
         report = "[Template report - no VLM adapter in models/vlm_adapter/]\n" + report
     # ---------- pdf
@@ -166,7 +166,7 @@ def build():
                 mm = gr.Number(value=0, label="Pixel spacing mm/px (0 = take from dataset CSV if this is a dataset image)")
                 conf = gr.Slider(0.05, 0.9, value=0.25, step=0.05, label="YOLO confidence threshold")
                 use_mt = gr.Checkbox(value=False, label="Use the multi-task model (one shared encoder)")
-                use_vlm = gr.Checkbox(value=VLM.available, label="Text report from fine-tuned VLM (if adapter present)")
+                use_vlm = gr.Checkbox(value=False, label="Text report from fine-tuned VLM (experimental, less accurate than template; needs models/vlm_adapter/)")
                 btn = gr.Button("Analyze", variant="primary")
                 gr.Examples(examples=examples, inputs=inp, label="Test-set examples (never seen in training)")
             with gr.Column(scale=2):
