@@ -133,6 +133,53 @@ Engineering (2025). [PDF](https://openaccess.sgul.ac.uk/id/eprint/118201/3/s4155
 - **For us:** shows that our evaluation style (QA exact match by question type) matches how VLMs are evaluated in
   this field.
 
+## F. Further peer-reviewed papers from IEEE Xplore and ScienceDirect
+
+These were found on IEEE Xplore and ScienceDirect and confirmed to exist there. I checked the title and publisher
+only. Before citing, take the exact authors, year and volume from the **"Cite" button on each page**, so the
+reference is exact.
+
+Papers already listed above from these publishers:
+
+- **ScienceDirect / Elsevier:** [1] Data in Brief, [6] Medical Image Analysis, [7] iScience.
+- **IEEE:** [2] IEEE OJEMB, [8] IEEE TMI.
+
+**Fetal head segmentation and head circumference (HC)**
+
+| # | Title | Publisher | Relevance |
+|---|---|---|---|
+| F1 | [Fetal ultrasound image segmentation for measuring biometric parameters using multi-task deep learning](https://ieeexplore.ieee.org/document/8856981/) | IEEE | multi-task segmentation + ellipse fitting for HC, similar to our pipeline |
+| F2 | [Automatic measurement of fetal head biometry from ultrasound images using deep neural networks](https://ieeexplore.ieee.org/document/9507932/) | IEEE | head biometry with deep networks |
+| F3 | [Dilated squeeze-and-excitation U-Net for fetal ultrasound image segmentation](https://ieeexplore.ieee.org/abstract/document/9277667/) | IEEE | U-Net variant on HC18, 2.27 mm HC error |
+| F4 | [Fetal head segmentation and head circumference measurement using residual U-Net](https://ieeexplore.ieee.org/document/10839692/) | IEEE | Residual U-Net vs U-Net vs Attention U-Net on HC18 |
+| F5 | [Localization and measurement of fetal head in ultrasound image by deep neural networks](https://ieeexplore.ieee.org/document/9945139) | IEEE | detect, then segment, then ellipse fit (same structure as ours) |
+| F6 | [Fetal head circumference measurement from ultrasound images using Attention U-Net](https://ieeexplore.ieee.org/document/10179764/) | IEEE | attention U-Net for HC |
+| F7 | [Ellipse guided multi-task network for fetal head circumference measurement](https://www.sciencedirect.com/science/article/abs/pii/S1746809422009892) | ScienceDirect (Elsevier) | multi-task, boundary-based HC |
+| F8 | [A new approach to automatic measure fetal head circumference in ultrasound images using convolutional neural networks](https://www.sciencedirect.com/science/article/abs/pii/S0010482522005674) | ScienceDirect (Elsevier) | CNN skull-boundary prediction for HC |
+| F9 | [A regression framework to head-circumference delineation from US fetal images](https://www.sciencedirect.com/science/article/abs/pii/S0169260720316047) | ScienceDirect (Elsevier) | two-stage detect + regress; 1.90 mm on HC18 |
+| F10 | [Automatic measurement of head circumference in fetal ultrasound images using a squeeze atrous pooling UNet](https://www.sciencedirect.com/science/article/abs/pii/S1746809424014927) | ScienceDirect (Elsevier) | UNet + ellipse fit |
+| F11 | [Segmentation and estimation of fetal biometric parameters using an attention gate double U-Net with guided decoder architecture](https://www.sciencedirect.com/science/article/abs/pii/S0010482524010850) | ScienceDirect (Elsevier) | attention double U-Net for biometry |
+| F12 | [Automated fetal head detection and circumference estimation from free-hand ultrasound sweeps using deep learning in resource-limited countries](https://www.sciencedirect.com/science/article/abs/pii/S0301562918304137) | ScienceDirect (Elsevier) | HC from sweeps, not standard planes |
+
+**Fetal brain standard planes**
+
+| # | Title | Publisher | Relevance |
+|---|---|---|---|
+| F13 | [A deep learning solution for automatic fetal neurosonographic diagnostic plane verification using clinical standard constraints](https://www.sciencedirect.com/science/article/abs/pii/S0301562917303320) | ScienceDirect (Elsevier) | checks the trans-ventricular plane using structures, like our consistency check |
+| F14 | [Fetal ultrasound standard plane classification via Xception enhancement and brain storm optimization-based feature selection](https://www.sciencedirect.com/science/article/abs/pii/S0957417426009097) | ScienceDirect (Elsevier) | TT/TC/TV classification |
+| F15 | [Standard fetal ultrasound plane classification based on stacked ensemble of deep learning models](https://www.sciencedirect.com/science/article/abs/pii/S0957417423026556) | ScienceDirect (Elsevier) | ensemble on the dataset of [3] |
+| F16 | [Exploiting class activation mappings as prior to generate fetal brain ultrasound images with GANs](https://ieeexplore.ieee.org/document/10340469/) | IEEE | uses CAMs (as in our Grad-CAM) on TT/TC/TV |
+| F17 | [FetalBrainAwareNet: bridging GANs with anatomical insight for fetal ultrasound brain plane synthesis](https://www.sciencedirect.com/science/article/abs/pii/S089561112400082X) | ScienceDirect (Elsevier) | synthetic TT/TC/TV images against label scarcity |
+
+**Multi-task learning and quality assessment**
+
+| # | Title | Publisher | Relevance |
+|---|---|---|---|
+| F18 | [Multi-task learning for quality assessment of fetal head ultrasound images](https://www.sciencedirect.com/science/article/abs/pii/S1361841519300830) | ScienceDirect (Medical Image Analysis) | plane-quality assessment, the closest to our quality score |
+| F19 | [An ultrasound standard plane detection model of fetal head based on multi-task learning and hybrid knowledge graph](https://www.sciencedirect.com/science/article/abs/pii/S0167739X22001340) | ScienceDirect (Elsevier) | head planes + structure recognition in one network, like our multi-task model |
+| F20 | [Fetal ultrasound standard plane detection with coarse-to-fine multi-task learning](https://ieeexplore.ieee.org/document/9905875/) | IEEE | multi-task plane detection |
+| F21 | [Dual-task network with attention-guided U-Net and gradient-based adaptive weighting optimization for fetal ultrasound plane classification and biometric measurement (DTNAU-Net)](https://www.sciencedirect.com/science/article/abs/pii/S0957417426009309) | ScienceDirect (Elsevier) | plane classification + segmentation in one network, the closest design to ours |
+
 ---
 
 ## How FetalVision is positioned (for the survey's "research gap" paragraph)
