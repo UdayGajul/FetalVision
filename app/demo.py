@@ -66,8 +66,11 @@ def gt_check(path, r, px):
     seg, yp = r.get("seg_present", {}), r.get("yolo_present", {})
     for s in ("Brain", "CSP", "LV"):
         found = bool(seg.get(s) or yp.get(s))
-        L.append(f"| {s} | {'annotated' if g['present'][s] else 'not annotated'} | {'found' if found else 'not found'} | "
-                 f"{ok(bool(g['present'][s]) == found)} |")
+        if not g["present"][s] and found:
+            m = "⚠️ not annotated, but annotations are incomplete (unclear, not proof of an error)"
+        else:
+            m = ok(bool(g["present"][s]) == found)
+        L.append(f"| {s} | {'annotated' if g['present'][s] else 'not annotated'} | {'found' if found else 'not found'} | {m} |")
     h, gt = (r.get("bio") or {}).get("head"), g["gt"]
     if h and gt.get("head_circ_px"):
         if px and gt.get("head_circ_mm"):

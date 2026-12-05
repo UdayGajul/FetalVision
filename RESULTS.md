@@ -398,3 +398,13 @@ On the bundled examples:
     one repeated input, so caching effects may make it optimistic.
 13. **Single-centre data.** All images come from one dataset release. There is no evidence of performance on other
     scanners or sites.
+14. **Plane labels are partly ambiguous.** The view that defines trans-ventricular is the lateral ventricles,
+    yet 14 of the 84 TV test images have no LV annotated. On those 14, accuracy is 42.9%, against 88.6% on TV images
+    with LV annotated. Example: Patient00699 has four near-identical images from one session. Three are labelled TT
+    and one is labelled TV (no LV or CSP annotated). All four independently trained classifiers (single-task,
+    multi-task and both 100% label-efficiency models) call that TV image TT with 88–94% confidence.
+    - **Ensembling does not reliably help.** Averaging those four models, or adding flip test-time augmentation,
+      changed validation accuracy by at most +0.7 points (84.4% → 85.1%), within noise. The single-task model is
+      therefore kept.
+    - **"Not annotated" does not mean "absent".** 64 of the 417 TV training images have neither CSP nor LV
+      annotated, so a structure that is found but not annotated is not necessarily a model error.
