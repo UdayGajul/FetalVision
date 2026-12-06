@@ -351,8 +351,9 @@ extracts:
 
 ![rob](results/figures/robustness_curves.png)
 
-Both models are unaffected by speckle and JPEG, which were part of the training augmentation. They are sensitive to
-very low contrast and brightness and to heavy blur. Segmentation degrades with blur before classification does.
+Both models are unaffected by speckle noise, which was part of the training augmentation, and by JPEG compression,
+which was not. They are sensitive to very low contrast and brightness (×0.2, far beyond the ±25% contrast and ±10%
+brightness used in training) and to heavy blur, which was not trained. Segmentation degrades with blur before classification does.
 The multi-task model is clearly more robust at contrast ×0.2 (+13 points) and blur σ 8 (+0.09 Dice). It is slightly
 worse at blur σ 8 for classification.
 
