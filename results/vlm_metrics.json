@@ -1,0 +1,112 @@
+{
+  "fine_tuned": {
+    "qa_exact_match_by_type": {
+      "csp_marked": 0.525,
+      "head_circumference": 0.2,
+      "head_size_in_frame": 0.7,
+      "location": 0.8375,
+      "lv_marked": 0.625,
+      "plane": 0.6,
+      "structures": 0.4625
+    },
+    "qa_counts": {
+      "csp_marked": 80,
+      "head_circumference": 80,
+      "head_size_in_frame": 80,
+      "location": 80,
+      "lv_marked": 80,
+      "plane": 80,
+      "structures": 80
+    },
+    "qa_exact_match_overall": 0.5642857142857143,
+    "head_circumference_abs_error_mm_mean": 21.25,
+    "report_bleu": 73.82066882926459,
+    "report_rouge1_f": 0.8534316844792305,
+    "report_rougeL_f": 0.8264439634932821,
+    "n_reports": 100,
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "method": "QLoRA 4-bit NF4, fp16, r=16",
+    "train_samples": 6000,
+    "global_step": 750,
+    "eval_samples": 660
+  },
+  "zero_shot_base": {
+    "qa_exact_match_by_type": {
+      "csp_marked": 0.3,
+      "head_circumference": 0.0,
+      "head_size_in_frame": 0.0,
+      "location": 0.0,
+      "lv_marked": 0.7,
+      "plane": 0.0,
+      "structures": 0.3
+    },
+    "qa_counts": {
+      "csp_marked": 10,
+      "head_circumference": 10,
+      "head_size_in_frame": 10,
+      "location": 10,
+      "lv_marked": 10,
+      "plane": 10,
+      "structures": 10
+    },
+    "qa_exact_match_overall": 0.18571428571428572,
+    "head_circumference_abs_error_mm_mean": 201.33333333333334,
+    "report_bleu": 1.70826884976739,
+    "report_rouge1_f": 0.1471260085293756,
+    "report_rougeL_f": 0.12743214657466653,
+    "n_reports": 5
+  },
+  "cv_pipeline_template": {
+    "qa_exact_match_by_type": {
+      "csp_marked": 0.825,
+      "head_circumference": 0.7125,
+      "head_size_in_frame": 0.95,
+      "location": 0.9,
+      "lv_marked": 0.925,
+      "plane": 0.8125,
+      "structures": 0.775
+    },
+    "qa_counts": {
+      "csp_marked": 80,
+      "head_circumference": 80,
+      "head_size_in_frame": 80,
+      "location": 80,
+      "lv_marked": 80,
+      "plane": 80,
+      "structures": 80
+    },
+    "qa_exact_match_overall": 0.8428571428571429,
+    "head_circumference_abs_error_mm_mean": 3.0,
+    "report_bleu": 85.8875957649732,
+    "report_rouge1_f": 0.916246331463824,
+    "report_rougeL_f": 0.8925133854654718,
+    "n_reports": 100,
+    "full_test_set": {
+      "qa_exact_match_by_type": {
+        "plane": 0.8716049382716049,
+        "structures": 0.7390510948905109,
+        "csp_marked": 0.8485401459854015,
+        "lv_marked": 0.8686131386861314,
+        "location": 0.923671497584541,
+        "head_size_in_frame": 0.9632352941176471,
+        "head_circumference": 0.655860349127182
+      },
+      "qa_counts": {
+        "plane": 405,
+        "structures": 548,
+        "csp_marked": 548,
+        "lv_marked": 548,
+        "location": 1035,
+        "head_size_in_frame": 544,
+        "head_circumference": 401
+      },
+      "qa_exact_match_overall": 0.8543062794738149,
+      "head_circumference_abs_error_mm_mean": 3.5660847880299253,
+      "report_bleu": 87.08073720819985,
+      "report_rouge1_f": 0.9230542747245861,
+      "report_rougeL_f": 0.9024299089378945,
+      "n_reports": 548
+    },
+    "note": "CV pipeline (single-task classifier + U-Net + ellipse fit) answering the VLM test questions and filling the report template from predicted facts. Top-level numbers use the same test subset as the Colab notebook (80 QA per type, 100 reports, seed 2026); 'full_test_set' uses every test sample."
+  }
+}

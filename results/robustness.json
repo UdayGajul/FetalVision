@@ -1,0 +1,607 @@
+{
+  "levels": {
+    "speckle noise (sigma)": [
+      0,
+      0.1,
+      0.2,
+      0.3,
+      0.45,
+      0.6
+    ],
+    "gaussian blur (sigma px)": [
+      0,
+      1,
+      2,
+      3.5,
+      5,
+      8
+    ],
+    "brightness (gain)": [
+      1,
+      0.8,
+      0.6,
+      0.45,
+      0.3,
+      0.2
+    ],
+    "contrast (factor)": [
+      1,
+      0.8,
+      0.6,
+      0.45,
+      0.3,
+      0.2
+    ],
+    "gamma": [
+      1,
+      1.3,
+      1.6,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "JPEG quality": [
+      100,
+      60,
+      40,
+      25,
+      15,
+      8
+    ]
+  },
+  "results": {
+    "speckle noise (sigma)": [
+      {
+        "level": 0,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7096477069230985,
+          "dice_brain": 0.9634619484912669
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7215890975246276,
+          "dice_brain": 0.9628550170245314
+        }
+      },
+      {
+        "level": 0.1,
+        "plane_cls": {
+          "accuracy": 0.8765432098765432
+        },
+        "seg_unet": {
+          "mean_dice": 0.710691347581519,
+          "dice_brain": 0.963364768407491
+        },
+        "multitask": {
+          "accuracy": 0.8666666666666667,
+          "mean_dice": 0.7220417859871321,
+          "dice_brain": 0.9627996740602116
+        }
+      },
+      {
+        "level": 0.2,
+        "plane_cls": {
+          "accuracy": 0.8790123456790123
+        },
+        "seg_unet": {
+          "mean_dice": 0.7106352699647135,
+          "dice_brain": 0.9635266787306168
+        },
+        "multitask": {
+          "accuracy": 0.8666666666666667,
+          "mean_dice": 0.7200944197089658,
+          "dice_brain": 0.9629005204193428
+        }
+      },
+      {
+        "level": 0.3,
+        "plane_cls": {
+          "accuracy": 0.8814814814814815
+        },
+        "seg_unet": {
+          "mean_dice": 0.707546804486297,
+          "dice_brain": 0.9633431557805338
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7176076895471084,
+          "dice_brain": 0.9627258344916504
+        }
+      },
+      {
+        "level": 0.45,
+        "plane_cls": {
+          "accuracy": 0.8666666666666667
+        },
+        "seg_unet": {
+          "mean_dice": 0.7117883411294509,
+          "dice_brain": 0.9629257684136343
+        },
+        "multitask": {
+          "accuracy": 0.8740740740740741,
+          "mean_dice": 0.716332556243294,
+          "dice_brain": 0.9623508731450208
+        }
+      },
+      {
+        "level": 0.6,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.711281017986515,
+          "dice_brain": 0.9625314278324626
+        },
+        "multitask": {
+          "accuracy": 0.8790123456790123,
+          "mean_dice": 0.7153688924698631,
+          "dice_brain": 0.9617420213808057
+        }
+      }
+    ],
+    "gaussian blur (sigma px)": [
+      {
+        "level": 0,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7096477069230985,
+          "dice_brain": 0.9634619484912669
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7215890975246276,
+          "dice_brain": 0.9628550170245314
+        }
+      },
+      {
+        "level": 1,
+        "plane_cls": {
+          "accuracy": 0.8716049382716049
+        },
+        "seg_unet": {
+          "mean_dice": 0.7092474088704019,
+          "dice_brain": 0.963354020639453
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7198405687617225,
+          "dice_brain": 0.962959451514284
+        }
+      },
+      {
+        "level": 2,
+        "plane_cls": {
+          "accuracy": 0.8790123456790123
+        },
+        "seg_unet": {
+          "mean_dice": 0.6981751555976969,
+          "dice_brain": 0.9632447711729409
+        },
+        "multitask": {
+          "accuracy": 0.8740740740740741,
+          "mean_dice": 0.7238453431873149,
+          "dice_brain": 0.9630048051623765
+        }
+      },
+      {
+        "level": 3.5,
+        "plane_cls": {
+          "accuracy": 0.8617283950617284
+        },
+        "seg_unet": {
+          "mean_dice": 0.6826318684707421,
+          "dice_brain": 0.9631325395863923
+        },
+        "multitask": {
+          "accuracy": 0.8666666666666667,
+          "mean_dice": 0.71136449034997,
+          "dice_brain": 0.9625222701921399
+        }
+      },
+      {
+        "level": 5,
+        "plane_cls": {
+          "accuracy": 0.8444444444444444
+        },
+        "seg_unet": {
+          "mean_dice": 0.638378805486571,
+          "dice_brain": 0.962683341136789
+        },
+        "multitask": {
+          "accuracy": 0.8592592592592593,
+          "mean_dice": 0.6702032639870921,
+          "dice_brain": 0.9615462378626122
+        }
+      },
+      {
+        "level": 8,
+        "plane_cls": {
+          "accuracy": 0.8518518518518519
+        },
+        "seg_unet": {
+          "mean_dice": 0.4859902197792436,
+          "dice_brain": 0.9599701209296378
+        },
+        "multitask": {
+          "accuracy": 0.8197530864197531,
+          "mean_dice": 0.5780500234272729,
+          "dice_brain": 0.958454136124954
+        }
+      }
+    ],
+    "brightness (gain)": [
+      {
+        "level": 1,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7096477069230985,
+          "dice_brain": 0.9634619484912669
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7215890975246276,
+          "dice_brain": 0.9628550170245314
+        }
+      },
+      {
+        "level": 0.8,
+        "plane_cls": {
+          "accuracy": 0.8716049382716049
+        },
+        "seg_unet": {
+          "mean_dice": 0.7122669208755555,
+          "dice_brain": 0.9634581044331676
+        },
+        "multitask": {
+          "accuracy": 0.8740740740740741,
+          "mean_dice": 0.7223081430983318,
+          "dice_brain": 0.9626465963215395
+        }
+      },
+      {
+        "level": 0.6,
+        "plane_cls": {
+          "accuracy": 0.8765432098765432
+        },
+        "seg_unet": {
+          "mean_dice": 0.7124350332980661,
+          "dice_brain": 0.9632783964224618
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7170558450679732,
+          "dice_brain": 0.9620969099079294
+        }
+      },
+      {
+        "level": 0.45,
+        "plane_cls": {
+          "accuracy": 0.8814814814814815
+        },
+        "seg_unet": {
+          "mean_dice": 0.712541541517072,
+          "dice_brain": 0.9628050983822695
+        },
+        "multitask": {
+          "accuracy": 0.8765432098765432,
+          "mean_dice": 0.7168425870923314,
+          "dice_brain": 0.9612832521148212
+        }
+      },
+      {
+        "level": 0.3,
+        "plane_cls": {
+          "accuracy": 0.8617283950617284
+        },
+        "seg_unet": {
+          "mean_dice": 0.707390723011371,
+          "dice_brain": 0.962046471225714
+        },
+        "multitask": {
+          "accuracy": 0.8592592592592593,
+          "mean_dice": 0.7086956849107997,
+          "dice_brain": 0.9594702056058467
+        }
+      },
+      {
+        "level": 0.2,
+        "plane_cls": {
+          "accuracy": 0.7777777777777778
+        },
+        "seg_unet": {
+          "mean_dice": 0.6834726725353417,
+          "dice_brain": 0.9600558835500759
+        },
+        "multitask": {
+          "accuracy": 0.8024691358024691,
+          "mean_dice": 0.6815387469864479,
+          "dice_brain": 0.9542564862626053
+        }
+      }
+    ],
+    "contrast (factor)": [
+      {
+        "level": 1,
+        "plane_cls": {
+          "accuracy": 0.8716049382716049
+        },
+        "seg_unet": {
+          "mean_dice": 0.7089485053079271,
+          "dice_brain": 0.9634743071727742
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7202393310052476,
+          "dice_brain": 0.9628812297676029
+        }
+      },
+      {
+        "level": 0.8,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.708595695174068,
+          "dice_brain": 0.9635929086681878
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7241329635650019,
+          "dice_brain": 0.9627170417252263
+        }
+      },
+      {
+        "level": 0.6,
+        "plane_cls": {
+          "accuracy": 0.8740740740740741
+        },
+        "seg_unet": {
+          "mean_dice": 0.7081632613394726,
+          "dice_brain": 0.9636043077079298
+        },
+        "multitask": {
+          "accuracy": 0.8740740740740741,
+          "mean_dice": 0.7172272275851986,
+          "dice_brain": 0.9621344261962739
+        }
+      },
+      {
+        "level": 0.45,
+        "plane_cls": {
+          "accuracy": 0.8765432098765432
+        },
+        "seg_unet": {
+          "mean_dice": 0.710427694533105,
+          "dice_brain": 0.9631739292934235
+        },
+        "multitask": {
+          "accuracy": 0.8790123456790123,
+          "mean_dice": 0.7143997946436168,
+          "dice_brain": 0.9614554023284215
+        }
+      },
+      {
+        "level": 0.3,
+        "plane_cls": {
+          "accuracy": 0.8271604938271605
+        },
+        "seg_unet": {
+          "mean_dice": 0.7037911696351483,
+          "dice_brain": 0.9617079220466683
+        },
+        "multitask": {
+          "accuracy": 0.8641975308641975,
+          "mean_dice": 0.7010213739071652,
+          "dice_brain": 0.9581942390688853
+        }
+      },
+      {
+        "level": 0.2,
+        "plane_cls": {
+          "accuracy": 0.6790123456790124
+        },
+        "seg_unet": {
+          "mean_dice": 0.6846246206674048,
+          "dice_brain": 0.9600151579818716
+        },
+        "multitask": {
+          "accuracy": 0.8098765432098766,
+          "mean_dice": 0.6514208581489607,
+          "dice_brain": 0.9501457039317797
+        }
+      }
+    ],
+    "gamma": [
+      {
+        "level": 1,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7096477069230985,
+          "dice_brain": 0.9634619484912669
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7215890975246276,
+          "dice_brain": 0.9628550170245314
+        }
+      },
+      {
+        "level": 1.3,
+        "plane_cls": {
+          "accuracy": 0.8740740740740741
+        },
+        "seg_unet": {
+          "mean_dice": 0.7105263030511919,
+          "dice_brain": 0.9635534715335589
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7220229288859623,
+          "dice_brain": 0.9627417032723388
+        }
+      },
+      {
+        "level": 1.6,
+        "plane_cls": {
+          "accuracy": 0.8839506172839506
+        },
+        "seg_unet": {
+          "mean_dice": 0.7101286605382958,
+          "dice_brain": 0.96361640430943
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7149538422052032,
+          "dice_brain": 0.9623617211697947
+        }
+      },
+      {
+        "level": 2.0,
+        "plane_cls": {
+          "accuracy": 0.8790123456790123
+        },
+        "seg_unet": {
+          "mean_dice": 0.693454892240177,
+          "dice_brain": 0.9630298181984366
+        },
+        "multitask": {
+          "accuracy": 0.8592592592592593,
+          "mean_dice": 0.7016527360528227,
+          "dice_brain": 0.9611064048896084
+        }
+      },
+      {
+        "level": 2.5,
+        "plane_cls": {
+          "accuracy": 0.8567901234567902
+        },
+        "seg_unet": {
+          "mean_dice": 0.6652252423359147,
+          "dice_brain": 0.9610221774217105
+        },
+        "multitask": {
+          "accuracy": 0.8592592592592593,
+          "mean_dice": 0.6716300120505377,
+          "dice_brain": 0.9584470214749933
+        }
+      },
+      {
+        "level": 3.0,
+        "plane_cls": {
+          "accuracy": 0.8444444444444444
+        },
+        "seg_unet": {
+          "mean_dice": 0.6189685517328033,
+          "dice_brain": 0.958405320116271
+        },
+        "multitask": {
+          "accuracy": 0.8469135802469135,
+          "mean_dice": 0.6158759541583287,
+          "dice_brain": 0.9541216819580537
+        }
+      }
+    ],
+    "JPEG quality": [
+      {
+        "level": 100,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7089607644624097,
+          "dice_brain": 0.9634057567590728
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7216458424732125,
+          "dice_brain": 0.9628600233490706
+        }
+      },
+      {
+        "level": 60,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7082984429157437,
+          "dice_brain": 0.9634391289334957
+        },
+        "multitask": {
+          "accuracy": 0.8691358024691358,
+          "mean_dice": 0.7214714742427525,
+          "dice_brain": 0.9628741893885622
+        }
+      },
+      {
+        "level": 40,
+        "plane_cls": {
+          "accuracy": 0.8740740740740741
+        },
+        "seg_unet": {
+          "mean_dice": 0.7086212926603118,
+          "dice_brain": 0.9635863845658241
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7227663962211822,
+          "dice_brain": 0.9628898189293326
+        }
+      },
+      {
+        "level": 25,
+        "plane_cls": {
+          "accuracy": 0.8691358024691358
+        },
+        "seg_unet": {
+          "mean_dice": 0.7155530170646038,
+          "dice_brain": 0.9631655134211866
+        },
+        "multitask": {
+          "accuracy": 0.8740740740740741,
+          "mean_dice": 0.7224456780232164,
+          "dice_brain": 0.9628397677877419
+        }
+      },
+      {
+        "level": 15,
+        "plane_cls": {
+          "accuracy": 0.8641975308641975
+        },
+        "seg_unet": {
+          "mean_dice": 0.7098150758736033,
+          "dice_brain": 0.9629703817624513
+        },
+        "multitask": {
+          "accuracy": 0.8592592592592593,
+          "mean_dice": 0.722369197868725,
+          "dice_brain": 0.9625430940621318
+        }
+      },
+      {
+        "level": 8,
+        "plane_cls": {
+          "accuracy": 0.8790123456790123
+        },
+        "seg_unet": {
+          "mean_dice": 0.6993195849173612,
+          "dice_brain": 0.9619944157774833
+        },
+        "multitask": {
+          "accuracy": 0.8716049382716049,
+          "mean_dice": 0.7213266983584661,
+          "dice_brain": 0.9621846814763286
+        }
+      }
+    ]
+  },
+  "note": "Test split; severity 0 = clean images. Same corrupted images for all models."
+}

@@ -1,0 +1,20 @@
+data/*
+!data/README.md
+backup/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+runs/
+models/*.pt
+colab_package.zip
+*.onnx
+*.mlpackage
+logs/
+exports/
+models/old/
+models/**/*.pt
+test_set/
+
+# VLM adapter weights from Colab (70 MB) - keep metrics in results/ only
+models/vlm_adapter/

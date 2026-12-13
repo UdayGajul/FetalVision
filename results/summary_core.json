@@ -1,0 +1,26 @@
+{
+  "classification": {
+    "plane_cls": {
+      "accuracy": 0.8691358024691358,
+      "precision_macro": 0.8561793120527259,
+      "recall_macro": 0.8678100965472101,
+      "f1_macro": 0.8611494104761291
+    },
+    "multitask": {
+      "accuracy": 0.8691358024691358,
+      "precision_macro": 0.8528439432618411,
+      "recall_macro": 0.8768460562919326,
+      "f1_macro": 0.8636978075687752
+    }
+  },
+  "segmentation": {
+    "seg_unet": {
+      "dice": 0.7096461417380232,
+      "iou": 0.6418854577992197
+    },
+    "multitask": {
+      "dice": 0.7215862670001801,
+      "iou": 0.6524718974625147
+    }
+  }
+}
